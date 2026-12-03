@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Tanda X - Isyarat "Saya", "Kita", "Berhenti", Angka 1-10 & Huruf A, B, D, E</title>
+  <title>Tanda X - Isyarat "Saya", "Kita", "Berhenti", Angka, Huruf & Bulan</title>
   <script type="importmap">
   {
     "imports": {
@@ -225,6 +225,13 @@
       width: 100%;
     }
 
+    .btns-month {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
     button {
       min-height: 44px;
       padding: 10px 14px;
@@ -266,6 +273,14 @@
       font-size: 14px;
     }
     .btn-alpha:hover { background: #0369a1; }
+
+    .btn-month {
+      background: #7c3aed;
+      min-width: 0;
+      padding: 10px 8px;
+      font-size: 13px;
+    }
+    .btn-month:hover { background: #6d28d9; }
 
     .info {
       width: 100%;
@@ -343,6 +358,14 @@
           <button id="btn-copy-vals" type="button">Salin Nilai</button>
         </div>
         <label>
+          <span>Bulan - Naik Ke Ibu Jari (<span id="val-jan-arc">0.35</span>)</span>
+          <input id="sl-jan-arc" type="range" min="0.10" max="1.10" step="0.05" value="0.35" />
+        </label>
+        <label>
+          <span>Bulan - Sudut Jari Tegak (<span id="val-jan-hand">0.40</span>)</span>
+          <input id="sl-jan-hand" type="range" min="0.40" max="2.20" step="0.05" value="0.40" />
+        </label>
+        <label>
           <span>Berhenti - Tangan Kiri Bahu Z (<span id="val-stop-l-uz">1.20</span>)</span>
           <input id="sl-stop-l-uz" type="range" min="-1.5" max="1.6" step="0.05" value="1.20" />
         </label>
@@ -404,6 +427,13 @@
         <button class="btn-alpha" data-alpha="E" type="button">E</button>
       </div>
 
+      <div class="section-label">Bulan</div>
+      <div class="btns-month" id="month-btns">
+        <button class="btn-month" data-month="JANUARI" type="button">Januari</button>
+        <button class="btn-month" data-month="FEBRUARI" type="button">Februari</button>
+        <button class="btn-month" data-month="MARCH" type="button">Mac / March</button>
+      </div>
+
       <div class="info">
         <div><strong>Status:</strong> <span id="status">Memuatkan AvatarSample_Z.vrm...</span></div>
         <div><strong>Teks Dikesan:</strong> <span id="teks">-</span></div>
@@ -429,6 +459,8 @@
     const tunerPanel = document.getElementById('tuner-panel');
     const btnCopyVals = document.getElementById('btn-copy-vals');
 
+    const slJanArc     = document.getElementById('sl-jan-arc');
+    const slJanHand    = document.getElementById('sl-jan-hand');
     const slKitaCircle = document.getElementById('sl-kita-circle');
     const slKitaCurl   = document.getElementById('sl-kita-curl');
     const slNumElbow   = document.getElementById('sl-num-elbow');
@@ -445,6 +477,8 @@
 
     btnCopyVals.addEventListener('click', async () => {
       const summary = [
+        `janArc: ${parseFloat(slJanArc.value).toFixed(2)}`,
+        `janHand: ${parseFloat(slJanHand.value).toFixed(2)}`,
         `stopLUZ: ${parseFloat(slStopLUZ.value).toFixed(2)}`,
         `stopLLZ: ${parseFloat(slStopLLZ.value).toFixed(2)}`,
         `stopRDrop: ${parseFloat(slStopRDrop.value).toFixed(2)}`,
@@ -471,7 +505,6 @@
       const h = stage.clientHeight || 300;
       const aspect = w / h;
       camera.aspect = aspect;
-      // Jarak kamera automatik untuk skrin portrait (telefon) vs landscape
       camera.position.set(0, 1.24, aspect < 1.15 ? 2.55 : 2.30);
       camera.lookAt(0, 1.15, 0);
       camera.updateProjectionMatrix();
@@ -502,6 +535,12 @@
     let rLittleProx = null, rLittleInter = null, rLittleDist = null;
     let rThumbProx = null, rThumbDist = null;
 
+    let lIndexProx = null, lIndexInter = null, lIndexDist = null;
+    let lMiddleProx = null, lMiddleInter = null, lMiddleDist = null;
+    let lRingProx = null, lRingInter = null, lRingDist = null;
+    let lLittleProx = null, lLittleInter = null, lLittleDist = null;
+    let lThumbProx = null, lThumbDist = null;
+
     let activeSign = 'IDLE';
 
     const leftIdleArm = {
@@ -510,6 +549,7 @@
       lHandX:  0.0,  lHandY:  0.0, lHandZ:  0.0
     };
 
+    const openHandFingers = { thumb: 0.0, index: 0.0, middle: 0.0, ring: 0.0, little: 0.0 };
     const noSpread = { index: 0, middle: 0, ring: 0, little: 0 };
 
     const lockedSayaPose = {
@@ -518,6 +558,7 @@
       rHandX:  0.15, rHandY:  -0.35, rHandZ:  0.30,
       ...leftIdleArm,
       fingers: { thumb: 0.90, index: 0.0, middle: 1.40, ring: 1.40, little: 1.40 },
+      leftFingers: openHandFingers,
       spread: noSpread
     };
 
@@ -544,6 +585,7 @@
           ring: curlOther,
           little: curlOther
         },
+        leftFingers: openHandFingers,
         spread: noSpread
       };
     }
@@ -578,6 +620,7 @@
         lHandZ:  0.0,
 
         fingers: { thumb: 0.10, index: 0.0, middle: 0.0, ring: 0.0, little: 0.0 },
+        leftFingers: openHandFingers,
         spread: { index: -0.02, middle: 0.0, ring: 0.0, little: 0.02 }
       };
     }
@@ -596,7 +639,8 @@
         rHandX:  -0.35,
         rHandY:  palmYaw,
         rHandZ:  -0.10,
-        ...leftIdleArm
+        ...leftIdleArm,
+        leftFingers: openHandFingers
       };
 
       const fingerConfigs = {
@@ -650,7 +694,8 @@
         rHandX:  -0.35,
         rHandY:  palmYaw,
         rHandZ:  -0.10,
-        ...leftIdleArm
+        ...leftIdleArm,
+        leftFingers: openHandFingers
       };
 
       const alphaConfigs = {
@@ -671,26 +716,81 @@
       };
     }
 
+    function getMonthPose(month, elapsed) {
+      if (month === 'JANUARI' || month === 'FEBRUARI' || month === 'MARCH') {
+        const arcMax = parseFloat(slJanArc.value);
+        const handUp = parseFloat(slJanHand.value);
+        const progress = 0.5 - 0.5 * Math.cos(elapsed * 3.8);
+        const lift = progress * arcMax;
+        const curveLeft = Math.sin(progress * Math.PI) * 0.25;
+
+        // JANUARI: 1 jari telunjuk tegak
+        // FEBRUARI: 2 jari (telunjuk + jari hantu) terbuka V
+        // MARCH: 3 jari (ibu jari + telunjuk + jari hantu) terbuka
+        let fingers = { thumb: 1.15, index: 0.0, middle: 1.50, ring: 1.50, little: 1.50 };
+        let spread = noSpread;
+
+        if (month === 'FEBRUARI') {
+          fingers = { thumb: 1.15, index: 0.0, middle: 0.0, ring: 1.50, little: 1.50 };
+          spread = { index: 0.14, middle: -0.14, ring: 0.0, little: 0.0 };
+        } else if (month === 'MARCH') {
+          fingers = { thumb: -0.25, index: 0.0, middle: 0.0, ring: 1.50, little: 1.50 };
+          spread = { index: 0.12, middle: -0.12, ring: 0.0, little: 0.0 };
+        }
+
+        return {
+          rUpperX: -0.25 + lift * 0.35,
+          rUpperY: -0.15 - curveLeft * 0.35,
+          rUpperZ: -0.85 - curveLeft * 0.45,
+          rLowerX: 0.0,
+          rLowerY: -1.45,
+          rLowerZ: 1.85 - lift * 0.45,
+          rHandX:  -0.35,
+          rHandY:  -0.85,
+          rHandZ:  -handUp + lift * 0.20,
+
+          lUpperX: 0.55,
+          lUpperY: 0.25,
+          lUpperZ: 0.85,
+          lLowerX: 0.0,
+          lLowerY: 1.45,
+          lLowerZ: 1.55,
+          lHandX:  -0.25,
+          lHandY:  0.20,
+          lHandZ:  -0.15,
+
+          fingers,
+          leftFingers: { thumb: -0.35, index: 0.0, middle: 0.0, ring: 0.0, little: 0.0 },
+          spread
+        };
+      }
+
+      return idlePose;
+    }
+
     const idlePose = {
       rUpperX: 0.05, rUpperY: 0.0, rUpperZ: -1.25,
       rLowerX: 0.0,  rLowerY: 0.0, rLowerZ: 0.0,
       rHandX:  0.0,  rHandY:  0.0, rHandZ:  0.0,
       ...leftIdleArm,
-      fingers: { thumb: 0.0, index: 0.0, middle: 0.0, ring: 0.0, little: 0.0 },
+      fingers: openHandFingers,
+      leftFingers: openHandFingers,
       spread: noSpread
     };
 
     function updateSliderLabels() {
+      document.getElementById('val-jan-arc').textContent     = parseFloat(slJanArc.value).toFixed(2);
+      document.getElementById('val-jan-hand').textContent    = parseFloat(slJanHand.value).toFixed(2);
       document.getElementById('val-stop-l-uz').textContent   = parseFloat(slStopLUZ.value).toFixed(2);
       document.getElementById('val-stop-l-lz').textContent   = parseFloat(slStopLLZ.value).toFixed(2);
       document.getElementById('val-stop-r-drop').textContent = parseFloat(slStopRDrop.value).toFixed(2);
-      document.getElementById('val-kita-circle').textContent   = parseFloat(slKitaCircle.value).toFixed(2);
-      document.getElementById('val-kita-curl').textContent     = parseFloat(slKitaCurl.value).toFixed(2);
-      document.getElementById('val-num-elbow').textContent     = parseFloat(slNumElbow.value).toFixed(2);
-      document.getElementById('val-num-palm').textContent      = parseFloat(slNumPalm.value).toFixed(2);
+      document.getElementById('val-kita-circle').textContent = parseFloat(slKitaCircle.value).toFixed(2);
+      document.getElementById('val-kita-curl').textContent   = parseFloat(slKitaCurl.value).toFixed(2);
+      document.getElementById('val-num-elbow').textContent   = parseFloat(slNumElbow.value).toFixed(2);
+      document.getElementById('val-num-palm').textContent    = parseFloat(slNumPalm.value).toFixed(2);
     }
 
-    [slStopLUZ, slStopLLZ, slStopRDrop, slKitaCircle, slKitaCurl, slNumElbow, slNumPalm].forEach((el) => {
+    [slJanArc, slJanHand, slStopLUZ, slStopLLZ, slStopRDrop, slKitaCircle, slKitaCurl, slNumElbow, slNumPalm].forEach((el) => {
       el.addEventListener('input', () => {
         updateSliderLabels();
         if (activeSign !== 'IDLE') {
@@ -746,8 +846,27 @@
         rThumbProx = h.getNormalizedBoneNode('rightThumbProximal');
         rThumbDist = h.getNormalizedBoneNode('rightThumbDistal');
 
+        lIndexProx  = h.getNormalizedBoneNode('leftIndexProximal');
+        lIndexInter = h.getNormalizedBoneNode('leftIndexIntermediate');
+        lIndexDist  = h.getNormalizedBoneNode('leftIndexDistal');
+
+        lMiddleProx  = h.getNormalizedBoneNode('leftMiddleProximal');
+        lMiddleInter = h.getNormalizedBoneNode('leftMiddleIntermediate');
+        lMiddleDist  = h.getNormalizedBoneNode('leftMiddleDistal');
+
+        lRingProx  = h.getNormalizedBoneNode('leftRingProximal');
+        lRingInter = h.getNormalizedBoneNode('leftRingIntermediate');
+        lRingDist  = h.getNormalizedBoneNode('leftRingDistal');
+
+        lLittleProx  = h.getNormalizedBoneNode('leftLittleProximal');
+        lLittleInter = h.getNormalizedBoneNode('leftLittleIntermediate');
+        lLittleDist  = h.getNormalizedBoneNode('leftLittleDistal');
+
+        lThumbProx = h.getNormalizedBoneNode('leftThumbProximal');
+        lThumbDist = h.getNormalizedBoneNode('leftThumbDistal');
+
         setSign('IDLE');
-        statusEl.textContent = 'Sedia! Sebut "saya", "kita", "berhenti", nombor "1"-"10", atau huruf "A, B, D, E".';
+        statusEl.textContent = 'Sedia! Sebut "saya", "kita", "berhenti", "1"-"10", "A, B, D, E", atau "Januari, Februari, Mac/March".';
       },
       undefined,
       (err) => {
@@ -792,12 +911,23 @@
       };
     });
 
+    document.querySelectorAll('.btn-month').forEach((btn) => {
+      btn.onclick = () => {
+        const month = btn.getAttribute('data-month');
+        teksEl.textContent = `Bulan ${month} (butang uji)`;
+        setSign(month);
+      };
+    });
+
     function matchWordOrLetter(text, word) {
       const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       return new RegExp(`(^|\\s|[^a-z0-9])${escaped}($|\\s|[^a-z0-9])`, 'i').test(text);
     }
 
     const voiceMap = [
+      { keys: ['januari', 'january'], sign: 'JANUARI' },
+      { keys: ['februari', 'february'], sign: 'FEBRUARI' },
+      { keys: ['march', 'mac'], sign: 'MARCH' },
       { keys: ['sepuluh', '10'], sign: '10' },
       { keys: ['sembilan', '9'], sign: '9' },
       { keys: ['lapan', '8'], sign: '8' },
@@ -830,7 +960,7 @@
       rec.onstart = () => {
         active = true;
         btnMic.textContent = '⏹ Hentikan Suara';
-        statusEl.textContent = 'Sedang mendengar suara (ms-MY)... sebut "saya", "kita", "berhenti", "1"-"10", atau "A, B, D, E"';
+        statusEl.textContent = 'Sedang mendengar suara (ms-MY)... sebut "saya", "kita", "berhenti", "1"-"10", "A, B, D, E", atau "Januari, Februari, Mac/March"';
       };
 
       rec.onresult = (e) => {
@@ -892,20 +1022,21 @@
       if (dist)  dist.rotation.z  = THREE.MathUtils.lerp(dist.rotation.z,  amount * 0.95, speed);
     }
 
-    function setThumbCurl(prox, dist, amount) {
+    function setThumbCurl(prox, dist, amount, side = 1) {
       if (prox) {
-        prox.rotation.y = THREE.MathUtils.lerp(prox.rotation.y, amount * 0.95, speed);
+        prox.rotation.y = THREE.MathUtils.lerp(prox.rotation.y, amount * 0.95 * side, speed);
         prox.rotation.x = THREE.MathUtils.lerp(prox.rotation.x, amount * 0.55, speed);
-        prox.rotation.z = THREE.MathUtils.lerp(prox.rotation.z, amount * 0.25, speed);
+        prox.rotation.z = THREE.MathUtils.lerp(prox.rotation.z, amount * 0.25 * side, speed);
       }
       if (dist) {
-        dist.rotation.y = THREE.MathUtils.lerp(dist.rotation.y, amount * 0.85, speed);
+        dist.rotation.y = THREE.MathUtils.lerp(dist.rotation.y, amount * 0.85 * side, speed);
         dist.rotation.x = THREE.MathUtils.lerp(dist.rotation.x, amount * 0.35, speed);
       }
     }
 
     const validNumbers = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
     const validLetters = new Set(['A', 'B', 'D', 'E']);
+    const validMonths  = new Set(['JANUARI', 'FEBRUARI', 'MARCH']);
 
     (function loop() {
       requestAnimationFrame(loop);
@@ -923,6 +1054,8 @@
         target = getNumberPose(activeSign, elapsed);
       } else if (validLetters.has(activeSign)) {
         target = getAlphaPose(activeSign);
+      } else if (validMonths.has(activeSign)) {
+        target = getMonthPose(activeSign, elapsed);
       }
 
       lerpBone(rUpper, target.rUpperX, target.rUpperY, target.rUpperZ);
@@ -938,7 +1071,14 @@
       setFingerCurl(rMiddleProx, rMiddleInter, rMiddleDist, f.middle, sp.middle);
       setFingerCurl(rRingProx,   rRingInter,   rRingDist,   f.ring,   sp.ring);
       setFingerCurl(rLittleProx, rLittleInter, rLittleDist, f.little, sp.little);
-      setThumbCurl(rThumbProx, rThumbDist, f.thumb);
+      setThumbCurl(rThumbProx, rThumbDist, f.thumb, 1);
+
+      const lf = target.leftFingers || openHandFingers;
+      setFingerCurl(lIndexProx,  lIndexInter,  lIndexDist,  lf.index,  0);
+      setFingerCurl(lMiddleProx, lMiddleInter, lMiddleDist, lf.middle, 0);
+      setFingerCurl(lRingProx,   lRingInter,   lRingDist,   lf.ring,   0);
+      setFingerCurl(lLittleProx, lLittleInter, lLittleDist, lf.little, 0);
+      setThumbCurl(lThumbProx, lThumbDist, lf.thumb, -1);
 
       if (currentVrm) currentVrm.update(delta);
       renderer.render(scene, camera);
