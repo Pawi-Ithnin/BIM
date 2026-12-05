@@ -24,12 +24,14 @@ const slStopLUZ    = document.getElementById('sl-stop-l-uz');
 const slStopLLZ    = document.getElementById('sl-stop-l-lz');
 const slStopRDrop  = document.getElementById('sl-stop-r-drop');
 
-// Kawalan offset sudut tambahan supaya semua sudut lengan, tangan & jari boleh di-adjust
+// Offset sudut penuh (termasuk semua paksi lengan kanan & kiri, siku, tangan & jari)
 const angleOffsets = {
   rUpperX: 0, rUpperY: 0, rUpperZ: 0,
   rLowerX: 0, rLowerY: 0, rLowerZ: 0,
   rHandX:  0, rHandY:  0, rHandZ:  0,
-  lUpperZ: 0, lLowerZ: 0, lHandY:  0,
+  lUpperX: 0, lUpperY: 0, lUpperZ: 0,
+  lLowerX: 0, lLowerY: 0, lLowerZ: 0,
+  lHandX:  0, lHandY:  0, lHandZ:  0,
   fIndex:  0, fMiddle: 0, fRing:   0, fLittle: 0, fThumb: 0
 };
 
@@ -45,25 +47,31 @@ function buildExtraAngleControls() {
   wrap.style.gap = '8px';
 
   const title = document.createElement('div');
-  title.textContent = 'Larasan Sudut Penuh (Lengan, Tangan & Jari)';
+  title.textContent = 'Larasan Lengan, Siku, Tangan & Jari';
   title.style.fontWeight = '700';
   title.style.fontSize = '12px';
   wrap.appendChild(title);
 
   const defs = [
-    { key: 'rUpperX', label: 'Bahu Kanan X (Depan/Belakang)' },
-    { key: 'rUpperY', label: 'Bahu Kanan Y (Pusing Kiri/Kanan)' },
-    { key: 'rUpperZ', label: 'Bahu Kanan Z (Angkat/Turun)' },
-    { key: 'rLowerX', label: 'Siku Kanan X' },
-    { key: 'rLowerY', label: 'Siku Kanan Y' },
-    { key: 'rLowerZ', label: 'Siku Kanan Z (Lipat Siku)' },
-    { key: 'rHandX',  label: 'Tangan Kanan X (Condong Atas/Bawah)' },
-    { key: 'rHandY',  label: 'Tangan Kanan Y (Tapak Kiri/Kanan)' },
-    { key: 'rHandZ',  label: 'Tangan Kanan Z (Senget Kiri/Kanan)' },
-    { key: 'lUpperZ', label: 'Bahu Kiri Z' },
-    { key: 'lLowerZ', label: 'Siku Kiri Z' },
+    { key: 'rUpperX', label: 'Lengan Kanan Atas X (Depan/Belakang)' },
+    { key: 'rUpperY', label: 'Lengan Kanan Atas Y (Pusing)' },
+    { key: 'rUpperZ', label: 'Lengan Kanan Atas Z (Naik/Turun)' },
+    { key: 'rLowerX', label: 'Lengan Kanan Bawah / Siku X' },
+    { key: 'rLowerY', label: 'Lengan Kanan Bawah / Siku Y' },
+    { key: 'rLowerZ', label: 'Lengan Kanan Bawah / Siku Z (Lipat)' },
+    { key: 'rHandX',  label: 'Tangan Kanan X' },
+    { key: 'rHandY',  label: 'Tangan Kanan Y' },
+    { key: 'rHandZ',  label: 'Tangan Kanan Z' },
+    { key: 'lUpperX', label: 'Lengan Kiri Atas X' },
+    { key: 'lUpperY', label: 'Lengan Kiri Atas Y' },
+    { key: 'lUpperZ', label: 'Lengan Kiri Atas Z' },
+    { key: 'lLowerX', label: 'Lengan Kiri Bawah / Siku X' },
+    { key: 'lLowerY', label: 'Lengan Kiri Bawah / Siku Y' },
+    { key: 'lLowerZ', label: 'Lengan Kiri Bawah / Siku Z' },
+    { key: 'lHandX',  label: 'Tangan Kiri X' },
     { key: 'lHandY',  label: 'Tangan Kiri Y' },
-    { key: 'fThumb',  label: 'Jari Ibu Jari (Curl)' },
+    { key: 'lHandZ',  label: 'Tangan Kiri Z' },
+    { key: 'fThumb',  label: 'Ibu Jari (Curl)' },
     { key: 'fIndex',  label: 'Jari Telunjuk (Curl)' },
     { key: 'fMiddle', label: 'Jari Tengah (Curl)' },
     { key: 'fRing',   label: 'Jari Manis (Curl)' },
@@ -110,7 +118,7 @@ function buildExtraAngleControls() {
 
   const btnResetAngles = document.createElement('button');
   btnResetAngles.type = 'button';
-  btnResetAngles.textContent = 'Reset Sudut Tambahan (0.00)';
+  btnResetAngles.textContent = 'Reset Semua Sudut Tambahan (0.00)';
   btnResetAngles.style.marginTop = '4px';
   btnResetAngles.style.padding = '6px 10px';
   btnResetAngles.style.cursor = 'pointer';
@@ -232,9 +240,15 @@ function withUserOffsets(pose) {
     rHandX:  pose.rHandX  + angleOffsets.rHandX,
     rHandY:  pose.rHandY  + angleOffsets.rHandY,
     rHandZ:  pose.rHandZ  + angleOffsets.rHandZ,
+    lUpperX: pose.lUpperX + angleOffsets.lUpperX,
+    lUpperY: pose.lUpperY + angleOffsets.lUpperY,
     lUpperZ: pose.lUpperZ + angleOffsets.lUpperZ,
+    lLowerX: pose.lLowerX + angleOffsets.lLowerX,
+    lLowerY: pose.lLowerY + angleOffsets.lLowerY,
     lLowerZ: pose.lLowerZ + angleOffsets.lLowerZ,
+    lHandX:  pose.lHandX  + angleOffsets.lHandX,
     lHandY:  pose.lHandY  + angleOffsets.lHandY,
+    lHandZ:  pose.lHandZ  + angleOffsets.lHandZ,
     fingers: {
       thumb:  (pose.fingers?.thumb  ?? 0) + angleOffsets.fThumb,
       index:  (pose.fingers?.index  ?? 0) + angleOffsets.fIndex,
