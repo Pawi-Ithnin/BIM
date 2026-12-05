@@ -24,6 +24,108 @@ const slStopLUZ    = document.getElementById('sl-stop-l-uz');
 const slStopLLZ    = document.getElementById('sl-stop-l-lz');
 const slStopRDrop  = document.getElementById('sl-stop-r-drop');
 
+// Kawalan offset sudut tambahan supaya semua sudut lengan, tangan & jari boleh di-adjust
+const angleOffsets = {
+  rUpperX: 0, rUpperY: 0, rUpperZ: 0,
+  rLowerX: 0, rLowerY: 0, rLowerZ: 0,
+  rHandX:  0, rHandY:  0, rHandZ:  0,
+  lUpperZ: 0, lLowerZ: 0, lHandY:  0,
+  fIndex:  0, fMiddle: 0, fRing:   0, fLittle: 0, fThumb: 0
+};
+
+function buildExtraAngleControls() {
+  if (!tunerPanel || document.getElementById('extra-angle-tuner')) return;
+
+  const wrap = document.createElement('div');
+  wrap.id = 'extra-angle-tuner';
+  wrap.style.marginTop = '12px';
+  wrap.style.paddingTop = '10px';
+  wrap.style.borderTop = '1px solid rgba(255,255,255,0.15)';
+  wrap.style.display = 'grid';
+  wrap.style.gap = '8px';
+
+  const title = document.createElement('div');
+  title.textContent = 'Larasan Sudut Penuh (Lengan, Tangan & Jari)';
+  title.style.fontWeight = '700';
+  title.style.fontSize = '12px';
+  wrap.appendChild(title);
+
+  const defs = [
+    { key: 'rUpperX', label: 'Bahu Kanan X (Depan/Belakang)' },
+    { key: 'rUpperY', label: 'Bahu Kanan Y (Pusing Kiri/Kanan)' },
+    { key: 'rUpperZ', label: 'Bahu Kanan Z (Angkat/Turun)' },
+    { key: 'rLowerX', label: 'Siku Kanan X' },
+    { key: 'rLowerY', label: 'Siku Kanan Y' },
+    { key: 'rLowerZ', label: 'Siku Kanan Z (Lipat Siku)' },
+    { key: 'rHandX',  label: 'Tangan Kanan X (Condong Atas/Bawah)' },
+    { key: 'rHandY',  label: 'Tangan Kanan Y (Tapak Kiri/Kanan)' },
+    { key: 'rHandZ',  label: 'Tangan Kanan Z (Senget Kiri/Kanan)' },
+    { key: 'lUpperZ', label: 'Bahu Kiri Z' },
+    { key: 'lLowerZ', label: 'Siku Kiri Z' },
+    { key: 'lHandY',  label: 'Tangan Kiri Y' },
+    { key: 'fThumb',  label: 'Jari Ibu Jari (Curl)' },
+    { key: 'fIndex',  label: 'Jari Telunjuk (Curl)' },
+    { key: 'fMiddle', label: 'Jari Tengah (Curl)' },
+    { key: 'fRing',   label: 'Jari Manis (Curl)' },
+    { key: 'fLittle', label: 'Jari Kelingking (Curl)' }
+  ];
+
+  defs.forEach((d) => {
+    const row = document.createElement('label');
+    row.style.display = 'grid';
+    row.style.gridTemplateColumns = '1fr auto';
+    row.style.gap = '6px';
+    row.style.alignItems = 'center';
+    row.style.fontSize = '11px';
+
+    const text = document.createElement('span');
+    const valSpan = document.createElement('strong');
+    valSpan.textContent = '0.00';
+
+    text.textContent = `${d.label}: `;
+    text.appendChild(valSpan);
+
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = '-2.50';
+    input.max = '2.50';
+    input.step = '0.05';
+    input.value = '0.00';
+    input.style.gridColumn = '1 / -1';
+    input.style.width = '100%';
+
+    input.addEventListener('input', () => {
+      const v = parseFloat(input.value);
+      angleOffsets[d.key] = v;
+      valSpan.textContent = v.toFixed(2);
+      if (activeSign !== 'IDLE') {
+        isyaratEl.textContent = `ISYARAT: ${activeSign} (dilaras)`;
+      }
+    });
+
+    row.appendChild(text);
+    row.appendChild(input);
+    wrap.appendChild(row);
+  });
+
+  const btnResetAngles = document.createElement('button');
+  btnResetAngles.type = 'button';
+  btnResetAngles.textContent = 'Reset Sudut Tambahan (0.00)';
+  btnResetAngles.style.marginTop = '4px';
+  btnResetAngles.style.padding = '6px 10px';
+  btnResetAngles.style.cursor = 'pointer';
+  btnResetAngles.addEventListener('click', () => {
+    Object.keys(angleOffsets).forEach((k) => { angleOffsets[k] = 0; });
+    wrap.querySelectorAll('input[type="range"]').forEach((inp) => { inp.value = '0.00'; });
+    wrap.querySelectorAll('strong').forEach((sp) => { sp.textContent = '0.00'; });
+  });
+  wrap.appendChild(btnResetAngles);
+
+  tunerPanel.appendChild(wrap);
+}
+
+buildExtraAngleControls();
+
 btnAdjust.addEventListener('click', () => {
   const isOpen = tunerPanel.classList.toggle('open');
   btnAdjust.classList.toggle('active', isOpen);
@@ -40,7 +142,8 @@ btnCopyVals.addEventListener('click', async () => {
     `elbowBend: ${parseFloat(slNumElbow.value).toFixed(2)}`,
     `palmYaw: ${parseFloat(slNumPalm.value).toFixed(2)}`,
     `kitaCircle: ${parseFloat(slKitaCircle.value).toFixed(2)}`,
-    `kitaCurl: ${parseFloat(slKitaCurl.value).toFixed(2)}`
+    `kitaCurl: ${parseFloat(slKitaCurl.value).toFixed(2)}`,
+    ...Object.entries(angleOffsets).map(([k, v]) => `${k}: ${v.toFixed(2)}`)
   ].join(', ');
 
   try {
@@ -116,6 +219,31 @@ const lockedSayaPose = {
   leftFingers: openHandFingers,
   spread: noSpread
 };
+
+function withUserOffsets(pose) {
+  return {
+    ...pose,
+    rUpperX: pose.rUpperX + angleOffsets.rUpperX,
+    rUpperY: pose.rUpperY + angleOffsets.rUpperY,
+    rUpperZ: pose.rUpperZ + angleOffsets.rUpperZ,
+    rLowerX: pose.rLowerX + angleOffsets.rLowerX,
+    rLowerY: pose.rLowerY + angleOffsets.rLowerY,
+    rLowerZ: pose.rLowerZ + angleOffsets.rLowerZ,
+    rHandX:  pose.rHandX  + angleOffsets.rHandX,
+    rHandY:  pose.rHandY  + angleOffsets.rHandY,
+    rHandZ:  pose.rHandZ  + angleOffsets.rHandZ,
+    lUpperZ: pose.lUpperZ + angleOffsets.lUpperZ,
+    lLowerZ: pose.lLowerZ + angleOffsets.lLowerZ,
+    lHandY:  pose.lHandY  + angleOffsets.lHandY,
+    fingers: {
+      thumb:  (pose.fingers?.thumb  ?? 0) + angleOffsets.fThumb,
+      index:  (pose.fingers?.index  ?? 0) + angleOffsets.fIndex,
+      middle: (pose.fingers?.middle ?? 0) + angleOffsets.fMiddle,
+      ring:   (pose.fingers?.ring   ?? 0) + angleOffsets.fRing,
+      little: (pose.fingers?.little ?? 0) + angleOffsets.fLittle
+    }
+  };
+}
 
 function getSayaPose() {
   return lockedSayaPose;
@@ -595,20 +723,22 @@ const validMonths  = new Set(['JANUARI', 'FEBRUARI', 'MARCH']);
   const delta = clock.getDelta();
   const elapsed = clock.elapsedTime;
 
-  let target = idlePose;
+  let rawTarget = idlePose;
   if (activeSign === 'SAYA') {
-    target = getSayaPose();
+    rawTarget = getSayaPose();
   } else if (activeSign === 'KITA') {
-    target = getKitaPose(elapsed);
+    rawTarget = getKitaPose(elapsed);
   } else if (activeSign === 'BERHENTI') {
-    target = getBerhentiPose(elapsed);
+    rawTarget = getBerhentiPose(elapsed);
   } else if (validNumbers.has(activeSign)) {
-    target = getNumberPose(activeSign, elapsed);
+    rawTarget = getNumberPose(activeSign, elapsed);
   } else if (validLetters.has(activeSign)) {
-    target = getAlphaPose(activeSign);
+    rawTarget = getAlphaPose(activeSign);
   } else if (validMonths.has(activeSign)) {
-    target = getMonthPose(activeSign, elapsed);
+    rawTarget = getMonthPose(activeSign, elapsed);
   }
+
+  const target = activeSign === 'IDLE' ? rawTarget : withUserOffsets(rawTarget);
 
   lerpBone(rUpper, target.rUpperX, target.rUpperY, target.rUpperZ);
   lerpBone(rLower, target.rLowerX, target.rLowerY, target.rLowerZ);
