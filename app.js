@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 
-const VRM_URL = './AvatarSample_Z.vrm';
+const VRM_URL = './pawi.vrm';
 
 const stage = document.getElementById('stage');
 const statusEl = document.getElementById('status');
@@ -198,8 +198,6 @@ function getNumberPose(num, elapsed) {
     leftFingers: openHandFingers
   };
 
-  // 1, 2, 4, 6, 7, 8, 9: ibu jari dilipat masuk (1.50)
-  // 3, 5, 10: ibu jari kekal pada posisi isyarat masing-masing
   const fingerConfigs = {
     '1':  { thumb: 1.50,  index: 0.0,   middle: 1.50, ring: 1.50, little: 1.50 },
     '2':  { thumb: 1.50,  index: 0.0,   middle: 0.0,  ring: 1.50, little: 1.50 },
@@ -255,8 +253,6 @@ function getAlphaPose(letter) {
     leftFingers: openHandFingers
   };
 
-  // B, D, E: ibu jari ditutup masuk ke tapak tangan
-  // A: ibu jari kekal di tepi genggam
   const alphaConfigs = {
     'A': { thumb: -0.20, index: 1.50, middle: 1.50, ring: 1.50, little: 1.50 },
     'B': { thumb: 1.60,  index: 0.0,  middle: 0.0,  ring: 0.0,  little: 0.0  },
@@ -427,7 +423,7 @@ loader.load(
   undefined,
   (err) => {
     console.error(err);
-    statusEl.textContent = 'Gagal muat AvatarSample_Z.vrm.';
+    statusEl.textContent = 'Gagal muat pawi.vrm.';
   }
 );
 
