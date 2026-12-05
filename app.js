@@ -99,7 +99,7 @@ let lThumbProx = null, lThumbDist = null;
 let activeSign = 'IDLE';
 
 const leftIdleArm = {
-  lUpperX: 0.05, lUpperY: 0.0, lUpperZ: 1.25,
+  lUpperX: 0.05, lUpperY: 0.0, lUpperZ: -1.25,
   lLowerX: 0.0,  lLowerY: 0.0, lLowerZ: 0.0,
   lHandX:  0.0,  lHandY:  0.0, lHandZ:  0.0
 };
@@ -108,8 +108,8 @@ const openHandFingers = { thumb: 0.0, index: 0.0, middle: 0.0, ring: 0.0, little
 const noSpread = { index: 0, middle: 0, ring: 0, little: 0 };
 
 const lockedSayaPose = {
-  rUpperX: 1.20, rUpperY: -0.45, rUpperZ: -0.25,
-  rLowerX: -0.15, rLowerY: -2.20, rLowerZ: -1.30,
+  rUpperX: 0.35, rUpperY: -0.45, rUpperZ: -0.25,
+  rLowerX: -0.15, rLowerY: -2.20, rLowerZ: -0.60,
   rHandX:  0.15, rHandY:  -0.35, rHandZ:  0.30,
   ...leftIdleArm,
   fingers: { thumb: 0.90, index: 0.0, middle: 1.40, ring: 1.40, little: 1.40 },
@@ -222,7 +222,7 @@ function getNumberPose(num, elapsed) {
       rLowerY: -1.55,
       rHandX: -0.20,
       rHandY: 0.30 + shake,
-      rHandZ: -0.45,
+      rHandZ: 0.10,
       fingers: fingerConfigs['10'],
       spread: noSpread
     };
@@ -303,7 +303,7 @@ function getMonthPose(month, elapsed) {
 
       lUpperX: 0.55,
       lUpperY: 0.25,
-      lUpperZ: 0.85,
+      lUpperZ: -0.85,
       lLowerX: 0.0,
       lLowerY: 1.45,
       lLowerZ: 1.55,
