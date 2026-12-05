@@ -7,9 +7,13 @@ import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 // ==========================================
 const VRM_URL = './pawi.vrm';
 const NUM_STORAGE_KEY = 'tandax_num_adjust_v1';
+const NUM_LOCK_KEY = 'tandax_num_adjust_locked_v1';
 const SAYA_STORAGE_KEY = 'tandax_saya_adjust_v1';
+const SAYA_LOCK_KEY = 'tandax_saya_adjust_locked_v1';
 const MAKAN_STORAGE_KEY = 'tandax_makan_adjust_v1';
 const MAKAN_LOCK_KEY = 'tandax_makan_adjust_locked_v1';
+const MERDEKA_STORAGE_KEY = 'tandax_merdeka_adjust_v1';
+const MERDEKA_LOCK_KEY = 'tandax_merdeka_adjust_locked_v1';
 const VALID_NUMBERS = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
 
 const stage = document.getElementById('stage');
@@ -25,7 +29,7 @@ const btnCopyVals = document.getElementById('btn-copy-vals');
 const slNumElbow = document.getElementById('sl-num-elbow');
 const slNumPalm = document.getElementById('sl-num-palm');
 
-// Nilai asas angka (kekal menggunakan larasan yang sudah dikunci sebelum ini)
+// Nilai asas angka (1 - 10)
 const baseNumberArmPose = {
   rUpperX: 0.41,
   rUpperY: 0.00,
@@ -51,7 +55,7 @@ const baseSayaArmPose = {
   rHandZ:  0.15
 };
 
-// Nilai asas isyarat MAKAN (kelima-lima jari menguncup ke arah mulut, tanpa goyangan)
+// Nilai asas isyarat MAKAN (lima jari menguncup ke arah mulut, tanpa goyang)
 const baseMakanArmPose = {
   rUpperX: 0.48,
   rUpperY: 0.12,
@@ -62,6 +66,19 @@ const baseMakanArmPose = {
   rHandX:  -0.22,
   rHandY:  -1.90,
   rHandZ:  0.18
+};
+
+// Nilai asas isyarat MERDEKA (penumbuk kemas bergerak sehala dari bawah ke atas)
+const baseMerdekaArmPose = {
+  rUpperX: 0.22,
+  rUpperY: 0.04,
+  rUpperZ: -0.18,
+  rLowerX: 0.00,
+  rLowerY: 0.28,
+  rLowerZ: 2.45,
+  rHandX:  -0.20,
+  rHandY:  -1.40,
+  rHandZ:  0.24
 };
 
 const defaultAdjustState = {
@@ -127,34 +144,106 @@ function saveLockState(lockKey, locked) {
 const numAdjustState = loadSavedState(NUM_STORAGE_KEY);
 const sayaAdjustState = loadSavedState(SAYA_STORAGE_KEY);
 const makanAdjustState = loadSavedState(MAKAN_STORAGE_KEY);
+const merdekaAdjustState = loadSavedState(MERDEKA_STORAGE_KEY);
+
+let isNumLocked = loadLockState(NUM_LOCK_KEY);
+let isSayaLocked = loadLockState(SAYA_LOCK_KEY);
 let isMakanLocked = loadLockState(MAKAN_LOCK_KEY);
+let isMerdekaLocked = loadLockState(MERDEKA_LOCK_KEY);
 
 let activeSign = 'IDLE';
+let refreshTunerUI = null;
 
 // ==========================================
-// 2. PANEL ADJUST KHUSUS ISYARAT MAKAN & LOCK
+// 2. PANEL ADJUST UNTUK SEMUA ISYARAT
 // ==========================================
-function getCombinedMakanPoseValues() {
+function getTunableSign() {
+  if (activeSign === 'MAKAN') return 'MAKAN';
+  if (activeSign === 'SAYA') return 'SAYA';
+  if (VALID_NUMBERS.has(activeSign)) return 'ANGKA';
+  return 'MERDEKA';
+}
+
+function getActiveAdjustConfig() {
+  const mode = getTunableSign();
+  if (mode === 'MAKAN') {
+    return {
+      label: 'MAKAN',
+      constName: 'baseMakanArmPose',
+      basePose: baseMakanArmPose,
+      state: makanAdjustState,
+      storageKey: MAKAN_STORAGE_KEY,
+      isLocked: () => isMakanLocked,
+      setLocked: (val) => {
+        isMakanLocked = val;
+        saveLockState(MAKAN_LOCK_KEY, isMakanLocked);
+      }
+    };
+  }
+  if (mode === 'SAYA') {
+    return {
+      label: 'SAYA',
+      constName: 'baseSayaArmPose',
+      basePose: baseSayaArmPose,
+      state: sayaAdjustState,
+      storageKey: SAYA_STORAGE_KEY,
+      isLocked: () => isSayaLocked,
+      setLocked: (val) => {
+        isSayaLocked = val;
+        saveLockState(SAYA_LOCK_KEY, isSayaLocked);
+      }
+    };
+  }
+  if (mode === 'ANGKA') {
+    return {
+      label: `ANGKA (${activeSign})`,
+      constName: 'baseNumberArmPose',
+      basePose: baseNumberArmPose,
+      state: numAdjustState,
+      storageKey: NUM_STORAGE_KEY,
+      isLocked: () => isNumLocked,
+      setLocked: (val) => {
+        isNumLocked = val;
+        saveLockState(NUM_LOCK_KEY, isNumLocked);
+      }
+    };
+  }
   return {
-    rUpperX: +(baseMakanArmPose.rUpperX + makanAdjustState.rUpperX).toFixed(2),
-    rUpperY: +baseMakanArmPose.rUpperY.toFixed(2),
-    rUpperZ: +(baseMakanArmPose.rUpperZ + makanAdjustState.rUpperZ).toFixed(2),
-    rLowerX: +baseMakanArmPose.rLowerX.toFixed(2),
-    rLowerY: +(baseMakanArmPose.rLowerY + makanAdjustState.rLowerY).toFixed(2),
-    rLowerZ: +(baseMakanArmPose.rLowerZ + makanAdjustState.elbowBend).toFixed(2),
-    rHandX:  +(baseMakanArmPose.rHandX  + makanAdjustState.rHandX).toFixed(2),
-    rHandY:  +(baseMakanArmPose.rHandY  + makanAdjustState.palmYaw).toFixed(2),
-    rHandZ:  +(baseMakanArmPose.rHandZ  + makanAdjustState.rHandZ).toFixed(2)
+    label: 'MERDEKA',
+    constName: 'baseMerdekaArmPose',
+    basePose: baseMerdekaArmPose,
+    state: merdekaAdjustState,
+    storageKey: MERDEKA_STORAGE_KEY,
+    isLocked: () => isMerdekaLocked,
+    setLocked: (val) => {
+      isMerdekaLocked = val;
+      saveLockState(MERDEKA_LOCK_KEY, isMerdekaLocked);
+    }
   };
 }
 
-function setupAdjustForMakanOnly() {
+function getCombinedPoseValues(basePose, state) {
+  return {
+    rUpperX: +(basePose.rUpperX + state.rUpperX).toFixed(2),
+    rUpperY: +basePose.rUpperY.toFixed(2),
+    rUpperZ: +(basePose.rUpperZ + state.rUpperZ).toFixed(2),
+    rLowerX: +basePose.rLowerX.toFixed(2),
+    rLowerY: +(basePose.rLowerY + state.rLowerY).toFixed(2),
+    rLowerZ: +(basePose.rLowerZ + state.elbowBend).toFixed(2),
+    rHandX:  +(basePose.rHandX  + state.rHandX).toFixed(2),
+    rHandY:  +(basePose.rHandY  + state.palmYaw).toFixed(2),
+    rHandZ:  +(basePose.rHandZ  + state.rHandZ).toFixed(2)
+  };
+}
+
+function setupAdjustPanel() {
   if (!tunerPanel) return;
 
   document.getElementById('extra-angle-tuner')?.remove();
   document.getElementById('number-only-tuner')?.remove();
   document.getElementById('saya-only-tuner')?.remove();
   document.getElementById('makan-only-tuner')?.remove();
+  document.getElementById('active-sign-tuner')?.remove();
 
   Array.from(tunerPanel.children).forEach((child) => {
     const hasSlider = child.querySelector?.('#sl-num-elbow, #sl-num-palm') ||
@@ -166,7 +255,7 @@ function setupAdjustForMakanOnly() {
   });
 
   const wrap = document.createElement('div');
-  wrap.id = 'makan-only-tuner';
+  wrap.id = 'active-sign-tuner';
   wrap.style.display = 'grid';
   wrap.style.gap = '10px';
   wrap.style.marginTop = '8px';
@@ -178,7 +267,7 @@ function setupAdjustForMakanOnly() {
   headerRow.style.gap = '8px';
 
   const title = document.createElement('div');
-  title.id = 'makan-tuner-title';
+  title.id = 'sign-tuner-title';
   title.style.fontWeight = '700';
   title.style.fontSize = '13px';
 
@@ -188,30 +277,28 @@ function setupAdjustForMakanOnly() {
   copyBtn.style.padding = '5px 10px';
   copyBtn.style.fontSize = '12px';
   copyBtn.style.cursor = 'pointer';
-  copyBtn.addEventListener('click', () => copyMakanValues(copyBtn));
+  copyBtn.addEventListener('click', () => copyActiveValues(copyBtn));
 
   headerRow.appendChild(title);
   headerRow.appendChild(copyBtn);
   wrap.appendChild(headerRow);
 
-  const controls = [
+  const controlsMeta = [
     {
       key: 'elbowBend',
-      label: 'Sudut Lipatan Siku MAKAN (Z)',
+      label: 'Sudut Lipatan Siku (Z)',
       min: -3.14,
       max: 3.14,
       step: 0.05,
-      value: makanAdjustState.elbowBend,
       syncSlider: slNumElbow,
       syncLabelId: 'val-num-elbow'
     },
     {
       key: 'palmYaw',
-      label: 'Arah Tapak Tangan MAKAN (Y)',
+      label: 'Arah Tapak / Penumbuk (Y)',
       min: -3.14,
       max: 3.14,
       step: 0.05,
-      value: makanAdjustState.palmYaw,
       syncSlider: slNumPalm,
       syncLabelId: 'val-num-palm'
     },
@@ -220,73 +307,71 @@ function setupAdjustForMakanOnly() {
       label: 'Lengan Atas Depan / Belakang (X)',
       min: -3.14,
       max: 3.14,
-      step: 0.05,
-      value: makanAdjustState.rUpperX
+      step: 0.05
     },
     {
       key: 'rUpperZ',
       label: 'Ketinggian Lengan Atas (Z)',
       min: -3.14,
       max: 3.14,
-      step: 0.05,
-      value: makanAdjustState.rUpperZ
+      step: 0.05
     },
     {
       key: 'rLowerY',
       label: 'Putaran Lengan Bawah (Y)',
       min: -3.14,
       max: 3.14,
-      step: 0.05,
-      value: makanAdjustState.rLowerY
+      step: 0.05
     },
     {
       key: 'rHandX',
       label: 'Condong Pergelangan Tangan (X)',
       min: -3.14,
       max: 3.14,
-      step: 0.05,
-      value: makanAdjustState.rHandX
+      step: 0.05
     },
     {
       key: 'rHandZ',
-      label: 'Senget Tapak Tangan (Z)',
+      label: 'Senget Tangan (Z)',
       min: -3.14,
       max: 3.14,
-      step: 0.05,
-      value: makanAdjustState.rHandZ
+      step: 0.05
     }
   ];
 
   const inputsByKey = {};
 
   function applySliderValue(key, rawVal) {
-    if (isMakanLocked) return;
+    const cfg = getActiveAdjustConfig();
+    if (cfg.isLocked()) return;
+
     const val = parseFloat(rawVal) || 0;
-    makanAdjustState[key] = val;
-    saveState(MAKAN_STORAGE_KEY, makanAdjustState);
+    cfg.state[key] = val;
+    saveState(cfg.storageKey, cfg.state);
 
     const item = inputsByKey[key];
     if (item) {
       item.slider.value = val.toFixed(2);
       item.valEl.textContent = val.toFixed(2);
-      if (item.cfg.syncSlider) {
-        item.cfg.syncSlider.value = val.toFixed(2);
+      if (item.meta.syncSlider) {
+        item.meta.syncSlider.value = val.toFixed(2);
       }
-      if (item.cfg.syncLabelId) {
-        const externalVal = document.getElementById(item.cfg.syncLabelId);
+      if (item.meta.syncLabelId) {
+        const externalVal = document.getElementById(item.meta.syncLabelId);
         if (externalVal) externalVal.textContent = val.toFixed(2);
       }
     }
 
-    if (activeSign !== 'MAKAN') {
-      setSign('MAKAN');
+    const targetSign = VALID_NUMBERS.has(activeSign) ? activeSign : cfg.label;
+    if (activeSign !== targetSign) {
+      setSign(targetSign);
     }
     if (isyaratEl) {
-      isyaratEl.textContent = 'ISYARAT: MAKAN (tersimpan)';
+      isyaratEl.textContent = `ISYARAT: ${targetSign} (tersimpan)`;
     }
   }
 
-  controls.forEach((cfg) => {
+  controlsMeta.forEach((meta) => {
     const row = document.createElement('label');
     row.style.display = 'grid';
     row.style.gridTemplateColumns = '1fr auto';
@@ -295,29 +380,23 @@ function setupAdjustForMakanOnly() {
     row.style.fontSize = '12px';
 
     const labelText = document.createElement('span');
-    labelText.textContent = cfg.label;
+    labelText.textContent = meta.label;
 
     const valEl = document.createElement('strong');
-    valEl.textContent = cfg.value.toFixed(2);
+    valEl.textContent = '0.00';
 
     const slider = document.createElement('input');
     slider.type = 'range';
-    slider.min = String(cfg.min);
-    slider.max = String(cfg.max);
-    slider.step = String(cfg.step);
-    slider.value = cfg.value.toFixed(2);
+    slider.min = String(meta.min);
+    slider.max = String(meta.max);
+    slider.step = String(meta.step);
+    slider.value = '0.00';
     slider.style.gridColumn = '1 / -1';
     slider.style.width = '100%';
 
-    if (cfg.syncSlider) cfg.syncSlider.value = cfg.value.toFixed(2);
-    if (cfg.syncLabelId) {
-      const externalVal = document.getElementById(cfg.syncLabelId);
-      if (externalVal) externalVal.textContent = cfg.value.toFixed(2);
-    }
+    slider.addEventListener('input', () => applySliderValue(meta.key, slider.value));
 
-    slider.addEventListener('input', () => applySliderValue(cfg.key, slider.value));
-
-    inputsByKey[cfg.key] = { slider, valEl, cfg };
+    inputsByKey[meta.key] = { slider, valEl, meta };
 
     row.appendChild(labelText);
     row.appendChild(valEl);
@@ -339,91 +418,108 @@ function setupAdjustForMakanOnly() {
   actionRow.style.gap = '6px';
   actionRow.style.marginTop = '4px';
 
-  const btnLockMakan = document.createElement('button');
-  btnLockMakan.type = 'button';
-  btnLockMakan.style.padding = '7px 10px';
-  btnLockMakan.style.fontSize = '12px';
-  btnLockMakan.style.fontWeight = '700';
-  btnLockMakan.style.cursor = 'pointer';
+  const btnLockActive = document.createElement('button');
+  btnLockActive.type = 'button';
+  btnLockActive.style.padding = '7px 10px';
+  btnLockActive.style.fontSize = '12px';
+  btnLockActive.style.fontWeight = '700';
+  btnLockActive.style.cursor = 'pointer';
 
   const btnCopyCode = document.createElement('button');
   btnCopyCode.type = 'button';
-  btnCopyCode.textContent = 'Salin Kod Makan';
   btnCopyCode.style.padding = '7px 10px';
   btnCopyCode.style.fontSize = '12px';
   btnCopyCode.style.cursor = 'pointer';
-  btnCopyCode.addEventListener('click', () => copyMakanBaseCode(btnCopyCode));
+  btnCopyCode.addEventListener('click', () => copyActiveBaseCode(btnCopyCode));
 
-  const btnResetMakan = document.createElement('button');
-  btnResetMakan.type = 'button';
-  btnResetMakan.textContent = 'Reset MAKAN (0.00)';
-  btnResetMakan.style.gridColumn = '1 / -1';
-  btnResetMakan.style.padding = '7px 10px';
-  btnResetMakan.style.fontSize = '12px';
-  btnResetMakan.style.cursor = 'pointer';
-  btnResetMakan.addEventListener('click', () => {
-    if (isMakanLocked) return;
-    Object.keys(makanAdjustState).forEach((k) => {
-      makanAdjustState[k] = 0;
+  const btnResetActive = document.createElement('button');
+  btnResetActive.type = 'button';
+  btnResetActive.style.gridColumn = '1 / -1';
+  btnResetActive.style.padding = '7px 10px';
+  btnResetActive.style.fontSize = '12px';
+  btnResetActive.style.cursor = 'pointer';
+  btnResetActive.addEventListener('click', () => {
+    const cfg = getActiveAdjustConfig();
+    if (cfg.isLocked()) return;
+
+    Object.keys(cfg.state).forEach((k) => {
+      cfg.state[k] = 0;
     });
-    clearSavedState(MAKAN_STORAGE_KEY);
+    clearSavedState(cfg.storageKey);
 
-    Object.values(inputsByKey).forEach(({ slider, valEl, cfg }) => {
+    Object.values(inputsByKey).forEach(({ slider, valEl, meta }) => {
       slider.value = '0.00';
       valEl.textContent = '0.00';
-      if (cfg.syncSlider) cfg.syncSlider.value = '0.00';
-      if (cfg.syncLabelId) {
-        const externalVal = document.getElementById(cfg.syncLabelId);
+      if (meta.syncSlider) meta.syncSlider.value = '0.00';
+      if (meta.syncLabelId) {
+        const externalVal = document.getElementById(meta.syncLabelId);
         if (externalVal) externalVal.textContent = '0.00';
       }
     });
 
-    if (activeSign === 'MAKAN') {
-      setSign('MAKAN');
+    if (activeSign !== 'IDLE') {
+      setSign(activeSign);
     }
   });
 
-  function syncLockUI() {
-    title.textContent = isMakanLocked
-      ? 'Larasan Isyarat MAKAN (TERKUNCI)'
-      : 'Larasan Isyarat MAKAN (Auto-Simpan)';
+  function syncTunerFromActiveSign() {
+    const cfg = getActiveAdjustConfig();
+    const locked = cfg.isLocked();
 
-    btnLockMakan.textContent = isMakanLocked ? '🔒 Terkunci (Buka)' : '🔓 Kunci Adjust';
-    btnLockMakan.style.opacity = isMakanLocked ? '1' : '0.95';
+    title.textContent = locked
+      ? `Larasan ${cfg.label} (TERKUNCI)`
+      : `Larasan ${cfg.label} (Auto-Simpan)`;
 
-    Object.values(inputsByKey).forEach(({ slider, cfg }) => {
-      slider.disabled = isMakanLocked;
-      if (cfg.syncSlider) cfg.syncSlider.disabled = isMakanLocked;
+    btnCopyCode.textContent = `Salin Kod ${cfg.label.split(' ')[0]}`;
+    btnResetActive.textContent = `Reset ${cfg.label.split(' ')[0]} (0.00)`;
+    btnLockActive.textContent = locked ? '🔒 Terkunci (Buka)' : '🔓 Kunci Adjust';
+
+    Object.entries(inputsByKey).forEach(([key, { slider, valEl, meta }]) => {
+      const val = Number(cfg.state[key] || 0);
+      slider.value = val.toFixed(2);
+      valEl.textContent = val.toFixed(2);
+      slider.disabled = locked;
+
+      if (meta.syncSlider) {
+        meta.syncSlider.value = val.toFixed(2);
+        meta.syncSlider.disabled = locked;
+      }
+      if (meta.syncLabelId) {
+        const externalVal = document.getElementById(meta.syncLabelId);
+        if (externalVal) externalVal.textContent = val.toFixed(2);
+      }
     });
 
-    btnResetMakan.disabled = isMakanLocked;
-    btnResetMakan.style.opacity = isMakanLocked ? '0.5' : '1';
-    btnResetMakan.style.cursor = isMakanLocked ? 'not-allowed' : 'pointer';
+    btnResetActive.disabled = locked;
+    btnResetActive.style.opacity = locked ? '0.5' : '1';
+    btnResetActive.style.cursor = locked ? 'not-allowed' : 'pointer';
   }
 
-  btnLockMakan.addEventListener('click', () => {
-    isMakanLocked = !isMakanLocked;
-    saveLockState(MAKAN_LOCK_KEY, isMakanLocked);
-    syncLockUI();
+  btnLockActive.addEventListener('click', () => {
+    const cfg = getActiveAdjustConfig();
+    cfg.setLocked(!cfg.isLocked());
+    syncTunerFromActiveSign();
   });
 
-  syncLockUI();
+  refreshTunerUI = syncTunerFromActiveSign;
+  syncTunerFromActiveSign();
 
-  actionRow.appendChild(btnLockMakan);
+  actionRow.appendChild(btnLockActive);
   actionRow.appendChild(btnCopyCode);
   wrap.appendChild(actionRow);
-  wrap.appendChild(btnResetMakan);
+  wrap.appendChild(btnResetActive);
 
   tunerPanel.appendChild(wrap);
 }
 
-async function copyMakanValues(targetBtn) {
-  const summary = Object.entries(makanAdjustState)
+async function copyActiveValues(targetBtn) {
+  const cfg = getActiveAdjustConfig();
+  const summary = Object.entries(cfg.state)
     .map(([k, v]) => `${k}: ${v.toFixed(2)}`)
     .join(', ');
 
   try {
-    await navigator.clipboard.writeText(summary);
+    await navigator.clipboard.writeText(`${cfg.label} -> ${summary}`);
     if (targetBtn) {
       targetBtn.textContent = 'Disalin!';
       setTimeout(() => { targetBtn.textContent = 'Salin Nilai'; }, 1400);
@@ -433,10 +529,12 @@ async function copyMakanValues(targetBtn) {
   }
 }
 
-async function copyMakanBaseCode(targetBtn) {
-  const c = getCombinedMakanPoseValues();
+async function copyActiveBaseCode(targetBtn) {
+  const cfg = getActiveAdjustConfig();
+  const c = getCombinedPoseValues(cfg.basePose, cfg.state);
+
   const snippet = [
-    'const baseMakanArmPose = {',
+    `const ${cfg.constName} = {`,
     `  rUpperX: ${c.rUpperX.toFixed(2)},`,
     `  rUpperY: ${c.rUpperY.toFixed(2)},`,
     `  rUpperZ: ${c.rUpperZ.toFixed(2)},`,
@@ -453,25 +551,27 @@ async function copyMakanBaseCode(targetBtn) {
     await navigator.clipboard.writeText(snippet);
     if (targetBtn) {
       targetBtn.textContent = 'Kod Disalin!';
-      setTimeout(() => { targetBtn.textContent = 'Salin Kod Makan'; }, 1400);
+      setTimeout(() => { refreshTunerUI?.(); }, 1400);
     }
   } catch {
     if (targetBtn) targetBtn.textContent = snippet;
   }
 }
 
-setupAdjustForMakanOnly();
+setupAdjustPanel();
 
 btnAdjust?.addEventListener('click', () => {
   const isOpen = tunerPanel?.classList.toggle('open');
   btnAdjust.classList.toggle('active', Boolean(isOpen));
   btnAdjust.setAttribute('aria-expanded', String(Boolean(isOpen)));
   if (isOpen && activeSign === 'IDLE') {
-    setSign('MAKAN');
+    setSign('MERDEKA');
+  } else {
+    refreshTunerUI?.();
   }
 });
 
-btnCopyVals?.addEventListener('click', () => copyMakanValues(btnCopyVals));
+btnCopyVals?.addEventListener('click', () => copyActiveValues(btnCopyVals));
 
 // ==========================================
 // 3. THREE.JS & VRM SETUP
@@ -543,21 +643,21 @@ const idlePose = {
   spread: noSpread
 };
 
-// Isyarat MERDEKA: penumbuk kemas bergerak sehala dari bawah ke atas berulang[cite: 3]
+// Isyarat MERDEKA: genggaman penumbuk bergerak sehala dari bawah ke atas berulang
 function getMerdekaPose(elapsedTime = 0) {
-  const riseProgress = (elapsedTime * 1.15) % 1; // 0 (bawah) -> 1 (atas)
+  const riseProgress = (elapsedTime * 1.15) % 1;
   const fistFingers = { thumb: 1.65, index: 1.85, middle: 1.85, ring: 1.85, little: 1.85 };
 
   return {
-    rUpperX: 0.22 + riseProgress * 0.34,
-    rUpperY: 0.04,
-    rUpperZ: -0.18 - riseProgress * 0.58,
-    rLowerX: 0.00,
-    rLowerY: 0.28,
-    rLowerZ: 2.45 - riseProgress * 0.85,
-    rHandX:  -0.20,
-    rHandY:  -1.40,
-    rHandZ:  0.24,
+    rUpperX: baseMerdekaArmPose.rUpperX + merdekaAdjustState.rUpperX + riseProgress * 0.34,
+    rUpperY: baseMerdekaArmPose.rUpperY,
+    rUpperZ: baseMerdekaArmPose.rUpperZ + merdekaAdjustState.rUpperZ - riseProgress * 0.58,
+    rLowerX: baseMerdekaArmPose.rLowerX,
+    rLowerY: baseMerdekaArmPose.rLowerY + merdekaAdjustState.rLowerY,
+    rLowerZ: baseMerdekaArmPose.rLowerZ + merdekaAdjustState.elbowBend - riseProgress * 0.85,
+    rHandX:  baseMerdekaArmPose.rHandX  + merdekaAdjustState.rHandX,
+    rHandY:  baseMerdekaArmPose.rHandY  + merdekaAdjustState.palmYaw,
+    rHandZ:  baseMerdekaArmPose.rHandZ  + merdekaAdjustState.rHandZ,
     ...leftIdleArm,
     fingers: fistFingers,
     leftFingers: openHandFingers,
@@ -621,7 +721,6 @@ function getMakanPose() {
     rHandY:  baseMakanArmPose.rHandY  + makanAdjustState.palmYaw,
     rHandZ:  baseMakanArmPose.rHandZ  + makanAdjustState.rHandZ,
     ...leftIdleArm,
-    // Kelima-lima jari menguncup rapat menghala ke arah mulut
     fingers: { thumb: 1.25, index: 1.20, middle: 1.25, ring: 1.30, little: 1.35 },
     leftFingers: openHandFingers,
     spread: noSpread
@@ -659,6 +758,9 @@ function setSign(name) {
   const label = name === 'IDLE' ? 'IDLE' : `ISYARAT: ${name}`;
   if (isyaratEl) isyaratEl.textContent = label;
   if (badgeSignEl) badgeSignEl.textContent = label;
+  if (name === 'MERDEKA' || name === 'MAKAN' || name === 'SAYA' || VALID_NUMBERS.has(name)) {
+    refreshTunerUI?.();
+  }
 }
 
 // ==========================================
