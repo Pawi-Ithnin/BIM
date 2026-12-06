@@ -2,119 +2,87 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Tanda X - Isyarat "Saya", "Makan", "Kita", "Berhenti", Angka, Huruf & Bulan</title>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
-      "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.2/lib/three-vrm.module.js"
-    }
-  }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tanda X - BIM 3D Avatar</title>
   <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://unpkg.com/@pixiv/three-vrm@2.1.2/lib/three-vrm.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <div class="app-wrap">
-    <div id="stage">
-      <div class="badge-sign" id="badge-sign">IDLE</div>
+  <div class="app">
+    <header class="topbar">
+      <div id="signBadge" class="badge">ISYARAT: TIADA</div>
+      <button id="toggleAdjustBtn" class="btn-secondary" type="button">Adjust</button>
+    </header>
 
-      <button id="btn-adjust" type="button" aria-expanded="false" aria-controls="tuner-panel">
-        <span>👤</span>
-        <span>Adjust</span>
-      </button>
+    <main class="stage-wrap">
+      <div id="canvasHost" class="canvas-host"></div>
 
-      <div id="tuner-panel" class="tuner">
-        <div class="tuner-header">
-          <span>Larasan Isyarat</span>
-          <button id="btn-copy-vals" type="button">Salin Nilai</button>
+      <aside id="adjustPanel" class="adjust-panel hidden">
+        <div class="panel-head">
+          <strong>Tala Sudut (Tangan Kanan)</strong>
+          <button id="resetPoseBtn" class="btn-mini" type="button">Reset</button>
         </div>
-        <label>
-          <span>Bulan - Naik Ke Ibu Jari (<span id="val-jan-arc">0.35</span>)</span>
-          <input id="sl-jan-arc" type="range" min="0.10" max="1.10" step="0.05" value="0.35" />
-        </label>
-        <label>
-          <span>Bulan - Sudut Jari Tegak (<span id="val-jan-hand">0.40</span>)</span>
-          <input id="sl-jan-hand" type="range" min="0.40" max="2.20" step="0.05" value="0.40" />
-        </label>
-        <label>
-          <span>Berhenti - Tangan Kiri Bahu Z (<span id="val-stop-l-uz">1.20</span>)</span>
-          <input id="sl-stop-l-uz" type="range" min="-1.5" max="1.6" step="0.05" value="1.20" />
-        </label>
-        <label>
-          <span>Berhenti - Tangan Kiri Siku Z (<span id="val-stop-l-lz">1.80</span>)</span>
-          <input id="sl-stop-l-lz" type="range" min="-2.5" max="2.5" step="0.05" value="1.80" />
-        </label>
-        <label>
-          <span>Berhenti - Tangan Kanan Ke Tapak (<span id="val-stop-r-drop">0.70</span>)</span>
-          <input id="sl-stop-r-drop" type="range" min="0.0" max="1.3" step="0.05" value="0.70" />
-        </label>
-        <label>
-          <span>Angka/Huruf - Siku Lipat (<span id="val-num-elbow">1.75</span>)</span>
-          <input id="sl-num-elbow" type="range" min="0.5" max="2.6" step="0.05" value="1.75" />
-        </label>
-        <label>
-          <span>Angka/Huruf - Putar Tapak (<span id="val-num-palm">-1.05</span>)</span>
-          <input id="sl-num-palm" type="range" min="-2.5" max="2.5" step="0.05" value="-1.05" />
-        </label>
-        <label>
-          <span>Kita - Saiz Bulatan (<span id="val-kita-circle">0.27</span>)</span>
-          <input id="sl-kita-circle" type="range" min="0.05" max="0.60" step="0.01" value="0.27" />
-        </label>
-        <label>
-          <span>Kita - Lipat Jari Lain (<span id="val-kita-curl">1.25</span>)</span>
-          <input id="sl-kita-curl" type="range" min="0" max="1.60" step="0.05" value="1.25" />
-        </label>
-      </div>
-    </div>
 
-    <div class="controls-col">
-      <div class="btns-actions">
-        <button id="btn-mic" type="button">🎤 Mula Dengar Suara</button>
-        <button id="btn-saya" type="button">Uji: Saya</button>
-        <button id="btn-makan" type="button">Uji: Makan</button>
-        <button id="btn-kita" type="button">Uji: Kita</button>
-        <button id="btn-berhenti" type="button">Uji: Berhenti</button>
-        <button id="btn-reset" type="button">Posisi Biasa</button>
-      </div>
+        <label class="slider-row">
+          <span>Bahu X</span>
+          <input id="s_rUpperX" type="range" min="-1.5" max="1.8" step="0.01" value="0.78" />
+          <span id="v_rUpperX">0.78</span>
+        </label>
 
-      <div class="section-label">Angka 1 – 10</div>
-      <div class="btns-num" id="num-btns">
-        <button class="btn-num" data-num="1" type="button">1</button>
-        <button class="btn-num" data-num="2" type="button">2</button>
-        <button class="btn-num" data-num="3" type="button">3</button>
-        <button class="btn-num" data-num="4" type="button">4</button>
-        <button class="btn-num" data-num="5" type="button">5</button>
-        <button class="btn-num" data-num="6" type="button">6</button>
-        <button class="btn-num" data-num="7" type="button">7</button>
-        <button class="btn-num" data-num="8" type="button">8</button>
-        <button class="btn-num" data-num="9" type="button">9</button>
-        <button class="btn-num" data-num="10" type="button">10</button>
-      </div>
+        <label class="slider-row">
+          <span>Bahu Z</span>
+          <input id="s_rUpperZ" type="range" min="-1.5" max="1.5" step="0.01" value="0.06" />
+          <span id="v_rUpperZ">0.06</span>
+        </label>
 
-      <div class="section-label">Huruf</div>
-      <div class="btns-alpha" id="alpha-btns">
-        <button class="btn-alpha" data-alpha="A" type="button">A</button>
-        <button class="btn-alpha" data-alpha="B" type="button">B</button>
-        <button class="btn-alpha" data-alpha="D" type="button">D</button>
-        <button class="btn-alpha" data-alpha="E" type="button">E</button>
-      </div>
+        <label class="slider-row">
+          <span>Siku Bend</span>
+          <input id="s_elbowBend" type="range" min="0" max="2.4" step="0.01" value="1.35" />
+          <span id="v_elbowBend">1.35</span>
+        </label>
 
-      <div class="section-label">Bulan</div>
-      <div class="btns-month" id="month-btns">
-        <button class="btn-month" data-month="JANUARI" type="button">Januari</button>
-        <button class="btn-month" data-month="FEBRUARI" type="button">Februari</button>
-        <button class="btn-month" data-month="MARCH" type="button">Mac / March</button>
-      </div>
+        <label class="slider-row">
+          <span>Lengan Bawah Y</span>
+          <input id="s_rLowerY" type="range" min="-2.0" max="1.8" step="0.01" value="-1.32" />
+          <span id="v_rLowerY">-1.32</span>
+        </label>
 
-      <div class="info">
-        <div><strong>Status:</strong> <span id="status">Memuatkan pawi.vrm...</span></div>
-        <div><strong>Teks Dikesan:</strong> <span id="teks">-</span></div>
-        <div><strong>Isyarat Aktif:</strong> <span id="isyarat">IDLE</span></div>
-      </div>
-    </div>
+        <label class="slider-row">
+          <span>Tapak X</span>
+          <input id="s_rHandX" type="range" min="-1.2" max="1.2" step="0.01" value="-0.14" />
+          <span id="v_rHandX">-0.14</span>
+        </label>
+
+        <label class="slider-row">
+          <span>Tapak Z</span>
+          <input id="s_rHandZ" type="range" min="-1.2" max="1.2" step="0.01" value="0.10" />
+          <span id="v_rHandZ">0.10</span>
+        </label>
+
+        <label class="slider-row">
+          <span>Telapak Yaw</span>
+          <input id="s_palmYaw" type="range" min="-1.8" max="1.8" step="0.01" value="-0.25" />
+          <span id="v_palmYaw">-0.25</span>
+        </label>
+
+        <button id="copyJsonBtn" class="btn-copy" type="button">Salin Nilai Pose</button>
+        <div id="statusText" class="status-text">Memuatkan ./pawi.vrm...</div>
+      </aside>
+    </main>
+
+    <section id="signButtons" class="sign-bar" aria-label="Senarai Isyarat"></section>
+
+    <footer class="footer-bar">
+      <button id="voiceBtn" class="btn-voice" type="button">Mula Dengar Suara</button>
+    </footer>
   </div>
 
   <script type="module" src="./app.js"></script>
