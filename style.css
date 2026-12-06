@@ -1,388 +1,229 @@
-*, *::before, *::after {
+* {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
-  width: 100%;
+html,
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #0b1220;
+  color: #f8fafc;
   min-height: 100dvh;
   overflow-x: hidden;
-  background: #0f172a;
-  color: #f8fafc;
-  -webkit-text-size-adjust: 100%;
 }
 
-body {
+.app {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding:
-    max(10px, env(safe-area-inset-top))
-    max(10px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom))
-    max(10px, env(safe-area-inset-left));
+  padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
   gap: 10px;
 }
 
-.app-wrap {
-  width: 100%;
-  max-width: 720px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.controls-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
-
-#stage {
-  position: relative;
-  width: 100%;
-  height: clamp(240px, 42dvh, 390px);
-  min-height: 230px;
-  background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0b1120 100%);
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-  touch-action: none;
-}
-
-#stage canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.badge-sign {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 15;
-  max-width: calc(100% - 118px);
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  font-size: 12px;
-  font-weight: 700;
-  color: #e2e8f0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  backdrop-filter: blur(8px);
-  pointer-events: none;
-}
-
-#btn-adjust {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 20;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 8px 13px;
-  border-radius: 999px;
-  background: rgba(30, 41, 59, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  color: #f8fafc;
-  font-size: 12px;
-  font-weight: 700;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-}
-
-#btn-adjust:hover {
-  background: rgba(37, 99, 235, 0.92);
-  border-color: rgba(147, 197, 253, 0.6);
-}
-
-#btn-adjust.active {
-  background: #2563eb;
-  border-color: #93c5fd;
-}
-
-.tuner {
-  display: none;
-  position: absolute;
-  top: 54px;
-  right: 10px;
-  left: auto;
-  z-index: 19;
-  width: 235px;
-  max-width: calc(100% - 20px);
-  max-height: calc(100% - 64px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  background: rgba(15, 23, 42, 0.52);
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  backdrop-filter: blur(4px);
-  padding: 10px 12px;
-  border-radius: 12px;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  font-size: 11.5px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-}
-
-.tuner.open {
-  display: grid;
-}
-
-.tuner-header {
+.topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.badge {
+  background: #1e293b;
+  border: 1px solid #334155;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
   font-weight: 700;
-  color: #e2e8f0;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
 }
 
-#btn-copy-vals {
-  min-height: 34px;
-  padding: 5px 10px;
-  font-size: 11px;
-  border-radius: 8px;
+.btn-secondary,
+.btn-mini,
+.btn-copy,
+.btn-voice {
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.btn-secondary {
   background: #334155;
+  color: #fff;
+  padding: 9px 14px;
+  font-size: 13px;
+  min-height: 38px;
 }
 
-#btn-copy-vals:hover {
-  background: #475569;
+.stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  background: radial-gradient(circle at top, #1d3557, #0f172a 70%);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
 }
 
-.tuner label {
+.canvas-host {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+}
+
+.adjust-panel {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 248px;
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: #e2e8f0;
+  gap: 9px;
+  z-index: 10;
 }
 
-.tuner input[type="range"] {
+.hidden {
+  display: none;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.btn-mini {
+  background: #475569;
+  color: #fff;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 86px 1fr 42px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.slider-row input {
   width: 100%;
-  height: 28px;
-  accent-color: #3b82f6;
-  cursor: pointer;
-  touch-action: pan-x;
+  height: 24px;
 }
 
-.section-label {
+.btn-copy {
+  background: #2563eb;
+  color: #fff;
+  padding: 9px;
+  font-size: 13px;
+  min-height: 38px;
+}
+
+.status-text {
   font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: #94a3b8;
-  margin-bottom: -2px;
-  padding-left: 2px;
+  word-break: break-word;
 }
 
-.btns {
+.sign-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-  width: 100%;
+  gap: 6px;
 }
 
-.btns-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-
-.btns-actions #btn-mic {
-  grid-column: 1 / -1;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  font-size: 14px;
-}
-
-.btns-num {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-
-.btns-alpha {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-
-.btns-month {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-
-button {
-  min-height: 46px;
-  min-width: 0;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 12px;
-  background: #2563eb;
-  color: #ffffff;
+.sign-btn {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  padding: 8px 12px;
+  border-radius: 10px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
+  min-height: 38px;
   cursor: pointer;
   touch-action: manipulation;
-  user-select: none;
-  transition: transform 0.08s ease, background 0.15s ease;
 }
 
-button:active {
-  transform: scale(0.97);
+.sign-btn.active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #fff;
 }
 
-button:hover { background: #1d4ed8; }
-#btn-makan { background: #d97706; }
-#btn-makan:hover { background: #b45309; }
-#btn-kita { background: #0d9488; }
-#btn-kita:hover { background: #0f766e; }
-#btn-berhenti { background: #dc2626; }
-#btn-berhenti:hover { background: #b91c1c; }
-#btn-reset { background: #334155; }
-#btn-reset:hover { background: #475569; }
-
-.btn-num {
-  background: #4f46e5;
-  min-height: 48px;
-  padding: 10px 6px;
-  font-size: 15px;
+.footer-bar {
+  display: flex;
 }
-.btn-num:hover { background: #4338ca; }
 
-.btn-alpha {
-  background: #0284c7;
-  min-width: 0;
-  padding: 10px 8px;
-  font-size: 14px;
-}
-.btn-alpha:hover { background: #0369a1; }
-
-.btn-month {
-  background: #7c3aed;
-  min-width: 0;
-  padding: 10px 8px;
-  font-size: 13px;
-}
-.btn-month:hover { background: #6d28d9; }
-
-.info {
+.btn-voice {
   width: 100%;
-  background: #1e293b;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  padding: 11px 13px;
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
+  padding: 14px;
+  min-height: 48px;
+  font-size: 15px;
+  background: #2563eb;
+  color: #fff;
 }
 
-/* Telefon sangat kecil (<= 380px) */
-@media (max-width: 380px) {
-  .btns-actions {
-    grid-template-columns: 1fr;
-  }
-
-  .badge-sign {
-    font-size: 11px;
-    padding: 5px 9px;
-  }
-
-  #btn-adjust {
-    padding: 6px 10px;
-    font-size: 11px;
-  }
+.btn-voice.listening {
+  background: #dc2626;
 }
 
-/* Tablet & desktop */
-@media (min-width: 600px) {
-  body {
-    justify-content: center;
-    padding: 16px;
-  }
-
-  #stage {
-    height: clamp(280px, 46dvh, 390px);
-  }
-
-  .btns-actions {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .btns-actions #btn-mic {
-    grid-column: auto;
-  }
-}
-
-/* Mod telefon menegak (portrait) */
-@media (max-width: 599px) and (orientation: portrait) {
-  #stage {
-    height: clamp(230px, 38dvh, 320px);
-  }
-
-  .tuner {
-    left: 8px;
-    right: 8px;
-    width: auto;
-    max-width: none;
-    top: auto;
-    bottom: 8px;
-    max-height: 44dvh;
-    background: rgba(15, 23, 42, 0.65);
-  }
-}
-
-/* Mod telefon melintang (landscape) */
-@media (max-height: 520px) and (orientation: landscape) {
-  body {
-    padding: 8px 12px;
-  }
-
-  .app-wrap {
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    align-items: start;
-    gap: 10px;
-  }
-
-  #stage {
-    height: calc(100dvh - 16px);
-    position: sticky;
-    top: 8px;
-  }
-
-  .controls-col {
+/* Penyesuaian khas skrin telefon bimbit */
+@media (max-width: 600px) {
+  .app {
+    padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
     gap: 8px;
   }
 
-  button,
-  .btn-num {
-    min-height: 40px;
-    padding: 8px 10px;
+  .stage-wrap {
+    min-height: 320px;
+    border-radius: 16px;
   }
 
-  .tuner {
-    top: 50px;
+  .canvas-host {
+    min-height: 320px;
+  }
+
+  .adjust-panel {
+    top: auto;
+    right: 8px;
+    left: 8px;
     bottom: 8px;
-    max-height: calc(100% - 58px);
+    width: auto;
+    max-height: 58%;
+    padding: 10px 12px;
+  }
+
+  .sign-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sign-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sign-btn {
+    flex: 0 0 auto;
+    padding: 8px 13px;
   }
 }
