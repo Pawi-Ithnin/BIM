@@ -140,7 +140,20 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   100
 );
-camera.position.set(0, 1.32, 1.85);
+
+function updateCameraFraming(aspect) {
+  camera.aspect = aspect;
+  if (aspect < 0.85) {
+    camera.position.set(0, 1.24, 2.22);
+  } else if (aspect < 1.15) {
+    camera.position.set(0, 1.28, 1.98);
+  } else {
+    camera.position.set(0, 1.32, 1.85);
+  }
+  camera.updateProjectionMatrix();
+}
+
+updateCameraFraming(Math.max(1, canvasHost.clientWidth) / Math.max(1, canvasHost.clientHeight));
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -413,8 +426,7 @@ loader.load(
 window.addEventListener("resize", () => {
   const w = Math.max(1, canvasHost.clientWidth);
   const h = Math.max(1, canvasHost.clientHeight);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+  updateCameraFraming(w / h);
   renderer.setSize(w, h);
 });
 
