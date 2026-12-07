@@ -184,14 +184,15 @@ SLIDER_KEYS.forEach((k) => {
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
-const lookTarget = new THREE.Vector3(0, 1.15, 0);
+const lookTarget = new THREE.Vector3(0, 1.08, 0);
 
 function syncRendererAndCamera() {
   const rect = canvasHost.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width || canvasHost.clientWidth || 360));
   const h = Math.max(1, Math.round(rect.height || canvasHost.clientHeight || 300));
   camera.aspect = w / h;
-  camera.position.set(0, 1.2, 1.65);
+  camera.position.set(0, 1.15, 2.05);
+  lookTarget.set(0, 1.08, 0);
   camera.lookAt(lookTarget);
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
@@ -326,7 +327,6 @@ function hideSearchResults() {
   searchResultsEl.innerHTML = "";
 }
 
-// Paparkan senarai isyarat sedia ada apabila klik/fokus atau menaip
 function renderSearchResults(rawQuery = "") {
   const q = rawQuery.trim();
   clearSearchBtn.classList.toggle("hidden", q.length === 0);
@@ -565,9 +565,9 @@ loader.load(
 
       const finalBox = new THREE.Box3().setFromObject(vrm.scene);
       const height = Math.max(0.5, finalBox.max.y - finalBox.min.y);
-      const midY = finalBox.min.y + height * 0.72;
+      const midY = finalBox.min.y + height * 0.64;
       lookTarget.set(0, midY, 0);
-      camera.position.set(0, midY + 0.03, height * 0.95);
+      camera.position.set(0, midY + 0.04, height * 1.18);
       camera.lookAt(lookTarget);
       camera.updateProjectionMatrix();
     }
@@ -575,7 +575,6 @@ loader.load(
     scene.add(vrm.scene);
     currentVrm = vrm;
     bones = extractBones(vrm);
-    syncRendererAndCamera();
     setStatus("Sedia (pawi.vrm dimuatkan).");
   },
   (progress) => {
