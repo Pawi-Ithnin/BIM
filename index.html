@@ -22,8 +22,21 @@
       <button id="toggleAdjustBtn" class="btn-secondary" type="button">Adjust</button>
     </header>
 
+    <section class="search-wrap" aria-label="Carian Isyarat">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Taip perkataan bahasa isyarat..."
+        autocomplete="off"
+      />
+      <button id="clearSearch" class="search-clear hidden" type="button" aria-label="Padam carian">&times;</button>
+      <div id="searchResults" class="search-results hidden" role="listbox"></div>
+    </section>
+
     <main class="stage-wrap">
       <div id="canvasHost" class="canvas-host"></div>
+      <div id="stageStatus" class="stage-status">Memuatkan ./pawi.vrm...</div>
 
       <aside id="adjustPanel" class="adjust-panel hidden">
         <div class="panel-head">
@@ -77,8 +90,6 @@
         <div id="statusText" class="status-text">Memuatkan ./pawi.vrm...</div>
       </aside>
     </main>
-
-    <section id="signButtons" class="sign-bar" aria-label="Senarai Isyarat"></section>
 
     <footer class="footer-bar">
       <button id="voiceBtn" class="btn-voice" type="button">Mula Dengar Suara</button>
