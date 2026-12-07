@@ -118,6 +118,22 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
+  // Isyarat IBU: tangan di dagu dengan tapak tangan menegak ke atas tanpa goyangan
+  "IBU": {
+    ...BASE_POSE,
+    rUpperX: 1.0,
+    rUpperY: 0,
+    rUpperZ: -1.11,
+    rLowerX: 1.82,
+    rLowerY: -2.0,
+    rLowerZ: 0,
+    rHandX: 0.22,
+    rHandY: -0.15,
+    rHandZ: 1.55,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    wave: false,
+    chestPulse: false
+  },
   // Isyarat AGONG: lima jari terbuka, tapak tangan di dahi tanpa goyangan
   "AGONG": {
     ...BASE_POSE,
@@ -488,6 +504,8 @@ if (SpeechRecognition) {
       selectSign("DIA");
     } else if (transcript.includes("BAPA") || transcript.includes("AYAH")) {
       selectSign("BAPA");
+    } else if (transcript.includes("IBU") || transcript.includes("MAK")) {
+      selectSign("IBU");
     } else if (transcript.includes("AGONG")) {
       selectSign("AGONG");
     } else if (transcript.includes("MERDEKA")) {
