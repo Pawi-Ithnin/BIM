@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Tanda X - BIM 3D Avatar</title>
   <link rel="stylesheet" href="./style.css" />
   <script type="importmap">
@@ -23,14 +23,17 @@
     </header>
 
     <section class="search-wrap" aria-label="Carian Isyarat">
-      <input
-        type="text"
-        id="searchInput"
-        class="search-input"
-        placeholder="Taip perkataan bahasa isyarat..."
-        autocomplete="off"
-      />
-      <button id="clearSearch" class="search-clear hidden" type="button" aria-label="Padam carian">&times;</button>
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Taip atau pilih isyarat..."
+          autocomplete="off"
+          autocapitalize="characters"
+        />
+        <button id="clearSearch" class="search-clear hidden" type="button" aria-label="Padam carian">&times;</button>
+      </div>
       <div id="searchResults" class="search-results hidden" role="listbox"></div>
     </section>
 
