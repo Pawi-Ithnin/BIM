@@ -86,6 +86,38 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
+  // Isyarat DIA: satu jari telunjuk menunjuk ke sisi/arah orang lain tanpa goyangan
+  "DIA": {
+    ...BASE_POSE,
+    rUpperX: 1.55,
+    rUpperY: 0.15,
+    rUpperZ: 0.48,
+    rLowerX: 1.32,
+    rLowerY: -0.95,
+    rLowerZ: 0,
+    rHandX: 0.65,
+    rHandY: -0.55,
+    rHandZ: -0.2,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    wave: false,
+    chestPulse: false
+  },
+  // Isyarat BAPA / AYAH: tapak tangan terbuka menghala ke dahi tanpa goyangan
+  "BAPA": {
+    ...BASE_POSE,
+    rUpperX: -0.11,
+    rUpperY: 0,
+    rUpperZ: -0.97,
+    rLowerX: 2.07,
+    rLowerY: -2.0,
+    rLowerZ: 0,
+    rHandX: 0.66,
+    rHandY: 0.14,
+    rHandZ: -0.68,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    wave: false,
+    chestPulse: false
+  },
   // Isyarat AGONG: lima jari terbuka, tapak tangan di dahi tanpa goyangan
   "AGONG": {
     ...BASE_POSE,
@@ -452,6 +484,10 @@ if (SpeechRecognition) {
       selectSign("SAYA");
     } else if (transcript.includes("AWAK") || transcript.includes("ANDA")) {
       selectSign("AWAK");
+    } else if (transcript.includes("DIA")) {
+      selectSign("DIA");
+    } else if (transcript.includes("BAPA") || transcript.includes("AYAH")) {
+      selectSign("BAPA");
     } else if (transcript.includes("AGONG")) {
       selectSign("AGONG");
     } else if (transcript.includes("MERDEKA")) {
