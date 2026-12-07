@@ -326,44 +326,49 @@ function hideSearchResults() {
   searchResultsEl.innerHTML = "";
 }
 
-function renderSearchResults(rawQuery) {
+// Paparkan senarai isyarat sedia ada apabila klik/fokus atau menaip
+function renderSearchResults(rawQuery = "") {
   const q = rawQuery.trim();
   clearSearchBtn.classList.toggle("hidden", q.length === 0);
-
-  if (!q) {
-    hideSearchResults();
-    return;
-  }
 
   const matches = getMatchingSigns(q);
   searchResultsEl.innerHTML = "";
 
   if (matches.length === 0) {
     const emptyEl = document.createElement("div");
-    emptyEl.className = "search-item";
-    emptyEl.textContent = `Tiada isyarat untuk "${q}"`;
+    emptyEl.className = "search-empty";
+    emptyEl.textContent = `Tiada isyarat padan untuk "${q}"`;
     searchResultsEl.appendChild(emptyEl);
     searchResultsEl.classList.remove("hidden");
     return;
   }
 
   matches.forEach((key, idx) => {
-    const item = document.createElement("div");
-    item.className = "search-item" + (idx === 0 ? " active" : "");
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "search-item" + (q.length > 0 && idx === 0 ? " active" : "");
     item.setAttribute("role", "option");
     item.textContent = key;
-    item.addEventListener("mousedown", (e) => {
-      e.preventDefault();
+    item.addEventListener("click", () => {
       searchInput.value = key;
       clearSearchBtn.classList.remove("hidden");
       selectSign(key);
       hideSearchResults();
+      searchInput.blur();
     });
     searchResultsEl.appendChild(item);
   });
 
   searchResultsEl.classList.remove("hidden");
 }
+
+searchInput.addEventListener("focus", () => {
+  renderSearchResults(searchInput.value);
+});
+
+searchInput.addEventListener("click", () => {
+  renderSearchResults(searchInput.value);
+});
 
 searchInput.addEventListener("input", () => {
   const val = searchInput.value;
@@ -383,29 +388,27 @@ searchInput.addEventListener("keydown", (e) => {
     const chosen = exactKey || matches[0];
     if (chosen) {
       searchInput.value = chosen;
+      clearSearchBtn.classList.remove("hidden");
       selectSign(chosen);
       hideSearchResults();
+      searchInput.blur();
     }
   } else if (e.key === "Escape") {
     hideSearchResults();
   }
 });
 
-searchInput.addEventListener("focus", () => {
-  if (searchInput.value.trim()) {
-    renderSearchResults(searchInput.value);
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".search-wrap")) {
+    hideSearchResults();
   }
-});
-
-searchInput.addEventListener("blur", () => {
-  setTimeout(hideSearchResults, 120);
 });
 
 clearSearchBtn.addEventListener("click", () => {
   searchInput.value = "";
   clearSearchBtn.classList.add("hidden");
-  hideSearchResults();
   setIdlePose();
+  renderSearchResults("");
   searchInput.focus();
 });
 
@@ -544,14 +547,12 @@ loader.load(
       VRMUtils.rotateVRM0(vrm);
     }
 
-    // Pastikan material tidak terbuang / transparent tidak menyembunyikan mesh
     vrm.scene.traverse((obj) => {
       if (obj.isMesh) {
         obj.frustumCulled = false;
       }
     });
 
-    // Pusatkan kaki model di y = 0 dan x/z = 0
     vrm.scene.position.set(0, 0, 0);
     vrm.scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(vrm.scene);
@@ -564,7 +565,7 @@ loader.load(
 
       const finalBox = new THREE.Box3().setFromObject(vrm.scene);
       const height = Math.max(0.5, finalBox.max.y - finalBox.min.y);
-      const midY = finalBox.min.y + height * 0.72; // Fokus dada ke kepala
+      const midY = finalBox.min.y + height * 0.72;
       lookTarget.set(0, midY, 0);
       camera.position.set(0, midY + 0.03, height * 0.95);
       camera.lookAt(lookTarget);
