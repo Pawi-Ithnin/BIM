@@ -184,15 +184,39 @@ SLIDER_KEYS.forEach((k) => {
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
-const lookTarget = new THREE.Vector3(0, 1.08, 0);
+const lookTarget = new THREE.Vector3(0, 0.92, 0);
 
-function syncRendererAndCamera() {
+let currentVrm = null;
+let bones = {};
+let activeSign = "TIADA";
+let activePose = clonePose(IDLE_POSE);
+let elapsed = 0;
+let idleTimer = null;
+
+function applyCameraFit(vrm = currentVrm) {
   const rect = canvasHost.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width || canvasHost.clientWidth || 360));
-  const h = Math.max(1, Math.round(rect.height || canvasHost.clientHeight || 300));
+  const h = Math.max(1, Math.round(rect.height || canvasHost.clientHeight || 220));
   camera.aspect = w / h;
-  camera.position.set(0, 1.15, 2.05);
-  lookTarget.set(0, 1.08, 0);
+
+  if (vrm) {
+    vrm.scene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(vrm.scene);
+    if (!box.isEmpty()) {
+      const height = Math.max(0.5, box.max.y - box.min.y);
+      const midY = box.min.y + height * 0.50;
+      const dist = Math.max(height * 1.72, 2.55);
+      lookTarget.set(0, midY, 0);
+      camera.position.set(0, midY + 0.02, dist);
+      camera.lookAt(lookTarget);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      return;
+    }
+  }
+
+  lookTarget.set(0, 0.92, 0);
+  camera.position.set(0, 0.95, 2.85);
   camera.lookAt(lookTarget);
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
@@ -202,7 +226,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 canvasHost.appendChild(renderer.domElement);
-syncRendererAndCamera();
+applyCameraFit(null);
 
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 1.6);
 hemiLight.position.set(0, 3, 2);
@@ -215,13 +239,6 @@ scene.add(dirLight);
 const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.9);
 rimLight.position.set(-1.5, 1.5, 2);
 scene.add(rimLight);
-
-let currentVrm = null;
-let bones = {};
-let activeSign = "TIADA";
-let activePose = clonePose(IDLE_POSE);
-let elapsed = 0;
-let idleTimer = null;
 
 function clonePose(p) {
   return {
@@ -562,19 +579,12 @@ loader.load(
       vrm.scene.position.z -= center.z;
       vrm.scene.position.y -= box.min.y;
       vrm.scene.updateMatrixWorld(true);
-
-      const finalBox = new THREE.Box3().setFromObject(vrm.scene);
-      const height = Math.max(0.5, finalBox.max.y - finalBox.min.y);
-      const midY = finalBox.min.y + height * 0.64;
-      lookTarget.set(0, midY, 0);
-      camera.position.set(0, midY + 0.04, height * 1.18);
-      camera.lookAt(lookTarget);
-      camera.updateProjectionMatrix();
     }
 
     scene.add(vrm.scene);
     currentVrm = vrm;
     bones = extractBones(vrm);
+    applyCameraFit(vrm);
     setStatus("Sedia (pawi.vrm dimuatkan).");
   },
   (progress) => {
@@ -590,7 +600,7 @@ loader.load(
 );
 
 window.addEventListener("resize", () => {
-  syncRendererAndCamera();
+  applyCameraFit(currentVrm);
 });
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
