@@ -1,11 +1,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { VRMLoaderPlugin } from "@pixiv/three-vrm";
+import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 
 const VRM_URL = "./pawi.vrm";
-const IDLE_DELAY_MS = 2800; // Tangan turun semula selepas 2.8 saat tiada isyarat
+const IDLE_DELAY_MS = 2800;
 
-// Posisi rehat: tangan turun di sisi badan dengan sedikit bengkok natural
 const IDLE_POSE = {
   rUpperX: 0.05,
   rUpperY: 0,
@@ -24,7 +23,6 @@ const IDLE_POSE = {
   chestPulse: false
 };
 
-// Posisi asas isyarat
 const BASE_POSE = {
   rUpperX: 0.78,
   rUpperY: 0,
@@ -38,7 +36,7 @@ const BASE_POSE = {
   lUpperX: 0.05,
   lUpperZ: -1.32,
   lLowerX: 0.25,
-  fingers: [0.85, 0.05, 0.85, 0.85, 0.85], // [ibu jari, telunjuk, tengah, manis, kelingking]
+  fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
   wave: false,
   chestPulse: false
 };
@@ -54,7 +52,6 @@ const POSES = {
   "8": { ...BASE_POSE, rHandY: -1.1, fingers: [0.05, 0.05, 0.7, 0.05, 0.05] },
   "9": { ...BASE_POSE, rHandY: -1.1, fingers: [0.05, 0.05, 0.05, 0.7, 0.05] },
   "10": { ...BASE_POSE, rLowerX: 1.2, fingers: [0.1, 0.85, 0.85, 0.85, 0.85], wave: true },
-  // Isyarat SAYA: satu jari telunjuk menunjuk ke dada tanpa goyangan
   "SAYA": {
     ...BASE_POSE,
     rUpperX: 1.5,
@@ -70,7 +67,6 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
-  // Isyarat AWAK / ANDA: satu jari telunjuk lurus menunjuk ke hadapan tanpa goyangan
   "AWAK": {
     ...BASE_POSE,
     rUpperX: 1.8,
@@ -86,7 +82,6 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
-  // Isyarat DIA: satu jari telunjuk menunjuk ke sisi/arah orang lain tanpa goyangan
   "DIA": {
     ...BASE_POSE,
     rUpperX: 1.55,
@@ -102,7 +97,6 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
-  // Isyarat BAPA / AYAH: tapak tangan terbuka menghala ke dahi tanpa goyangan
   "BAPA": {
     ...BASE_POSE,
     rUpperX: -0.11,
@@ -118,7 +112,6 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
-  // Isyarat IBU: tangan di dagu dengan tapak tangan menegak ke atas tanpa goyangan
   "IBU": {
     ...BASE_POSE,
     rUpperX: 1.0,
@@ -134,7 +127,6 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
-  // Isyarat AGONG: lima jari terbuka, tapak tangan di dahi tanpa goyangan
   "AGONG": {
     ...BASE_POSE,
     rUpperX: 0.21,
@@ -160,11 +152,20 @@ const POSES = {
   }
 };
 
+const SEARCH_ALIASES = {
+  ANDA: "AWAK",
+  AYAH: "BAPA",
+  MAK: "IBU"
+};
+
 const SIGN_KEYS = Object.keys(POSES);
 
 const canvasHost = document.getElementById("canvasHost");
+const stageStatus = document.getElementById("stageStatus");
 const signBadge = document.getElementById("signBadge");
-const signButtonsEl = document.getElementById("signButtons");
+const searchInput = document.getElementById("searchInput");
+const clearSearchBtn = document.getElementById("clearSearch");
+const searchResultsEl = document.getElementById("searchResults");
 const adjustPanel = document.getElementById("adjustPanel");
 const toggleAdjustBtn = document.getElementById("toggleAdjustBtn");
 const resetPoseBtn = document.getElementById("resetPoseBtn");
@@ -182,40 +183,37 @@ SLIDER_KEYS.forEach((k) => {
 });
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(
-  32,
-  Math.max(1, canvasHost.clientWidth) / Math.max(1, canvasHost.clientHeight),
-  0.1,
-  100
-);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
+const lookTarget = new THREE.Vector3(0, 1.15, 0);
 
-function updateCameraFraming(aspect) {
-  camera.aspect = aspect;
-  if (aspect < 0.85) {
-    camera.position.set(0, 1.24, 2.22);
-  } else if (aspect < 1.15) {
-    camera.position.set(0, 1.28, 1.98);
-  } else {
-    camera.position.set(0, 1.32, 1.85);
-  }
+function syncRendererAndCamera() {
+  const rect = canvasHost.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width || canvasHost.clientWidth || 360));
+  const h = Math.max(1, Math.round(rect.height || canvasHost.clientHeight || 300));
+  camera.aspect = w / h;
+  camera.position.set(0, 1.2, 1.65);
+  camera.lookAt(lookTarget);
   camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
 }
-
-updateCameraFraming(Math.max(1, canvasHost.clientWidth) / Math.max(1, canvasHost.clientHeight));
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setSize(canvasHost.clientWidth, canvasHost.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 canvasHost.appendChild(renderer.domElement);
+syncRendererAndCamera();
 
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.3);
-hemiLight.position.set(0, 2, 1);
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 1.6);
+hemiLight.position.set(0, 3, 2);
 scene.add(hemiLight);
 
-const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
-dirLight.position.set(1.5, 2.5, 2);
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.8);
+dirLight.position.set(1.5, 2.8, 2.5);
 scene.add(dirLight);
+
+const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.9);
+rimLight.position.set(-1.5, 1.5, 2);
+scene.add(rimLight);
 
 let currentVrm = null;
 let bones = {};
@@ -233,6 +231,7 @@ function clonePose(p) {
 
 function setStatus(msg) {
   if (statusText) statusText.textContent = msg;
+  if (stageStatus) stageStatus.textContent = msg;
 }
 
 function getSliderValue(pose, key) {
@@ -276,10 +275,6 @@ function setIdlePose() {
   activePose = clonePose(IDLE_POSE);
   signBadge.textContent = "ISYARAT: TIADA";
   syncSlidersFromPose(activePose);
-
-  document.querySelectorAll(".sign-btn").forEach((btn) => {
-    btn.classList.remove("active");
-  });
 }
 
 function scheduleIdleReturn() {
@@ -301,33 +296,118 @@ function selectSign(key) {
   signBadge.textContent = `ISYARAT: ${key}`;
   syncSlidersFromPose(activePose);
 
-  document.querySelectorAll(".sign-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.sign === key);
-  });
-
   scheduleIdleReturn();
 }
 
-function buildSignButtons() {
-  signButtonsEl.innerHTML = "";
-
-  const idleBtn = document.createElement("button");
-  idleBtn.type = "button";
-  idleBtn.className = "sign-btn";
-  idleBtn.textContent = "Rehat";
-  idleBtn.addEventListener("click", () => setIdlePose());
-  signButtonsEl.appendChild(idleBtn);
-
-  SIGN_KEYS.forEach((key) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "sign-btn";
-    btn.dataset.sign = key;
-    btn.textContent = key;
-    btn.addEventListener("click", () => selectSign(key));
-    signButtonsEl.appendChild(btn);
-  });
+function resolveSignFromQuery(rawQuery) {
+  const q = rawQuery.trim().toUpperCase();
+  if (!q) return null;
+  if (POSES[q]) return q;
+  if (SEARCH_ALIASES[q] && POSES[SEARCH_ALIASES[q]]) {
+    return SEARCH_ALIASES[q];
+  }
+  return null;
 }
+
+function getMatchingSigns(rawQuery) {
+  const q = rawQuery.trim().toUpperCase();
+  if (!q) return SIGN_KEYS;
+
+  const directMatches = SIGN_KEYS.filter((key) => key.includes(q));
+  const aliasMatches = Object.entries(SEARCH_ALIASES)
+    .filter(([alias, target]) => alias.includes(q) && POSES[target] && !directMatches.includes(target))
+    .map(([, target]) => target);
+
+  return [...directMatches, ...aliasMatches];
+}
+
+function hideSearchResults() {
+  searchResultsEl.classList.add("hidden");
+  searchResultsEl.innerHTML = "";
+}
+
+function renderSearchResults(rawQuery) {
+  const q = rawQuery.trim();
+  clearSearchBtn.classList.toggle("hidden", q.length === 0);
+
+  if (!q) {
+    hideSearchResults();
+    return;
+  }
+
+  const matches = getMatchingSigns(q);
+  searchResultsEl.innerHTML = "";
+
+  if (matches.length === 0) {
+    const emptyEl = document.createElement("div");
+    emptyEl.className = "search-item";
+    emptyEl.textContent = `Tiada isyarat untuk "${q}"`;
+    searchResultsEl.appendChild(emptyEl);
+    searchResultsEl.classList.remove("hidden");
+    return;
+  }
+
+  matches.forEach((key, idx) => {
+    const item = document.createElement("div");
+    item.className = "search-item" + (idx === 0 ? " active" : "");
+    item.setAttribute("role", "option");
+    item.textContent = key;
+    item.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      searchInput.value = key;
+      clearSearchBtn.classList.remove("hidden");
+      selectSign(key);
+      hideSearchResults();
+    });
+    searchResultsEl.appendChild(item);
+  });
+
+  searchResultsEl.classList.remove("hidden");
+}
+
+searchInput.addEventListener("input", () => {
+  const val = searchInput.value;
+  renderSearchResults(val);
+
+  const exactKey = resolveSignFromQuery(val);
+  if (exactKey) {
+    selectSign(exactKey);
+  }
+});
+
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const exactKey = resolveSignFromQuery(searchInput.value);
+    const matches = getMatchingSigns(searchInput.value);
+    const chosen = exactKey || matches[0];
+    if (chosen) {
+      searchInput.value = chosen;
+      selectSign(chosen);
+      hideSearchResults();
+    }
+  } else if (e.key === "Escape") {
+    hideSearchResults();
+  }
+});
+
+searchInput.addEventListener("focus", () => {
+  if (searchInput.value.trim()) {
+    renderSearchResults(searchInput.value);
+  }
+});
+
+searchInput.addEventListener("blur", () => {
+  setTimeout(hideSearchResults, 120);
+});
+
+clearSearchBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  clearSearchBtn.classList.add("hidden");
+  hideSearchResults();
+  setIdlePose();
+  searchInput.focus();
+});
 
 SLIDER_KEYS.forEach((k) => {
   sliders[k].addEventListener("input", () => {
@@ -459,23 +539,58 @@ loader.load(
       setStatus("Fail VRM tidak sah.");
       return;
     }
+
+    if (VRMUtils.rotateVRM0) {
+      VRMUtils.rotateVRM0(vrm);
+    }
+
+    // Pastikan material tidak terbuang / transparent tidak menyembunyikan mesh
+    vrm.scene.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.frustumCulled = false;
+      }
+    });
+
+    // Pusatkan kaki model di y = 0 dan x/z = 0
+    vrm.scene.position.set(0, 0, 0);
+    vrm.scene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(vrm.scene);
+    if (!box.isEmpty()) {
+      const center = box.getCenter(new THREE.Vector3());
+      vrm.scene.position.x -= center.x;
+      vrm.scene.position.z -= center.z;
+      vrm.scene.position.y -= box.min.y;
+      vrm.scene.updateMatrixWorld(true);
+
+      const finalBox = new THREE.Box3().setFromObject(vrm.scene);
+      const height = Math.max(0.5, finalBox.max.y - finalBox.min.y);
+      const midY = finalBox.min.y + height * 0.72; // Fokus dada ke kepala
+      lookTarget.set(0, midY, 0);
+      camera.position.set(0, midY + 0.03, height * 0.95);
+      camera.lookAt(lookTarget);
+      camera.updateProjectionMatrix();
+    }
+
     scene.add(vrm.scene);
     currentVrm = vrm;
     bones = extractBones(vrm);
+    syncRendererAndCamera();
     setStatus("Sedia (pawi.vrm dimuatkan).");
   },
-  undefined,
+  (progress) => {
+    if (progress.total > 0) {
+      const pct = Math.round((progress.loaded / progress.total) * 100);
+      setStatus(`Memuatkan ./pawi.vrm (${pct}%)...`);
+    }
+  },
   (err) => {
     console.error(err);
-    setStatus("Gagal muat ./pawi.vrm");
+    setStatus("Gagal muat ./pawi.vrm — semak fail & pelayan.");
   }
 );
 
 window.addEventListener("resize", () => {
-  const w = Math.max(1, canvasHost.clientWidth);
-  const h = Math.max(1, canvasHost.clientHeight);
-  updateCameraFraming(w / h);
-  renderer.setSize(w, h);
+  syncRendererAndCamera();
 });
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -550,7 +665,6 @@ voiceBtn.addEventListener("click", () => {
   } catch {}
 });
 
-buildSignButtons();
 setIdlePose();
 
 const clock = new THREE.Clock();
