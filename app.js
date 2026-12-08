@@ -201,8 +201,8 @@ function applyCameraFit(vrm = currentVrm) {
 
   camera.aspect = aspect;
 
-  // Tambah jarak pada skrin menegak telefon supaya depaan tangan & angkatan lengan tidak terpotong
-  const portraitBoost = aspect < 0.75 ? 1.28 : aspect < 1 ? 1.15 : 1.0;
+  // Laras seimbang: cukup dekat supaya avatar besar, tapi cukup jarak agar pergerakan tangan tidak terpotong
+  const portraitBoost = aspect < 0.72 ? 1.08 : aspect < 1 ? 1.02 : 0.96;
 
   if (vrm) {
     vrm.scene.updateMatrixWorld(true);
@@ -211,15 +211,14 @@ function applyCameraFit(vrm = currentVrm) {
       const modelHeight = Math.max(0.5, box.max.y - box.min.y);
       const modelWidth = Math.max(0.4, box.max.x - box.min.x);
 
-      // Sasarkan sedikit ke atas pusat badan supaya tangan terangkat ada ruang atas
-      const midY = box.min.y + modelHeight * 0.54;
+      const midY = box.min.y + modelHeight * 0.55;
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
       const halfTanV = Math.tan(fovRad / 2);
       const halfTanH = halfTanV * aspect;
 
-      const distByHeight = ((modelHeight * 1.25) / 2) / halfTanV;
-      const distByWidth = ((modelWidth * 1.55) / 2) / Math.max(halfTanH, 0.25);
-      const dist = Math.max(distByHeight, distByWidth, 2.35) * portraitBoost;
+      const distByHeight = ((modelHeight * 1.08) / 2) / halfTanV;
+      const distByWidth = ((modelWidth * 1.25) / 2) / Math.max(halfTanH, 0.25);
+      const dist = Math.max(distByHeight, distByWidth, 1.95) * portraitBoost;
 
       lookTarget.set(0, midY, 0);
       camera.position.set(0, midY, dist);
@@ -231,7 +230,7 @@ function applyCameraFit(vrm = currentVrm) {
   }
 
   lookTarget.set(0, 0.96, 0);
-  camera.position.set(0, 0.96, 2.75 * portraitBoost);
+  camera.position.set(0, 0.96, 2.25 * portraitBoost);
   camera.lookAt(lookTarget);
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
