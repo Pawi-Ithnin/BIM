@@ -183,7 +183,7 @@ SLIDER_KEYS.forEach((k) => {
 });
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 100);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 100);
 const lookTarget = new THREE.Vector3(0, 0.96, 0);
 
 let currentVrm = null;
@@ -196,13 +196,13 @@ let idleTimer = null;
 function applyCameraFit(vrm = currentVrm) {
   const rect = canvasHost.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width || canvasHost.clientWidth || 360));
-  const h = Math.max(1, Math.round(rect.height || canvasHost.clientHeight || 320));
+  const h = Math.max(1, Math.round(rect.height || canvasHost.clientHeight || 300));
   const aspect = w / h;
 
   camera.aspect = aspect;
 
-  // Laras seimbang: cukup dekat supaya avatar besar, tapi cukup jarak agar pergerakan tangan tidak terpotong
-  const portraitBoost = aspect < 0.72 ? 1.08 : aspect < 1 ? 1.02 : 0.96;
+  // Laras supaya avatar tampak besar tetapi ada ruang cukup bila tangan bergerak pada skrin telefon
+  const portraitPadding = aspect < 0.72 ? 1.14 : aspect < 1 ? 1.06 : 0.98;
 
   if (vrm) {
     vrm.scene.updateMatrixWorld(true);
@@ -211,14 +211,14 @@ function applyCameraFit(vrm = currentVrm) {
       const modelHeight = Math.max(0.5, box.max.y - box.min.y);
       const modelWidth = Math.max(0.4, box.max.x - box.min.x);
 
-      const midY = box.min.y + modelHeight * 0.55;
+      const midY = box.min.y + modelHeight * 0.54;
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
       const halfTanV = Math.tan(fovRad / 2);
       const halfTanH = halfTanV * aspect;
 
-      const distByHeight = ((modelHeight * 1.08) / 2) / halfTanV;
-      const distByWidth = ((modelWidth * 1.25) / 2) / Math.max(halfTanH, 0.25);
-      const dist = Math.max(distByHeight, distByWidth, 1.95) * portraitBoost;
+      const distByHeight = ((modelHeight * 1.12) / 2) / halfTanV;
+      const distByWidth = ((modelWidth * 1.32) / 2) / Math.max(halfTanH, 0.25);
+      const dist = Math.max(distByHeight, distByWidth, 1.85) * portraitPadding;
 
       lookTarget.set(0, midY, 0);
       camera.position.set(0, midY, dist);
@@ -230,7 +230,7 @@ function applyCameraFit(vrm = currentVrm) {
   }
 
   lookTarget.set(0, 0.96, 0);
-  camera.position.set(0, 0.96, 2.25 * portraitBoost);
+  camera.position.set(0, 0.96, 2.2 * portraitPadding);
   camera.lookAt(lookTarget);
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
