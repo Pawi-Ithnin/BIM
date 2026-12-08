@@ -20,7 +20,8 @@ const IDLE_POSE = {
   lLowerX: 0.25,
   fingers: [0.3, 0.3, 0.3, 0.3, 0.3],
   wave: false,
-  chestPulse: false
+  chestPulse: false,
+  chinRub: false
 };
 
 const BASE_POSE = {
@@ -38,7 +39,8 @@ const BASE_POSE = {
   lLowerX: 0.25,
   fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
   wave: false,
-  chestPulse: false
+  chestPulse: false,
+  chinRub: false
 };
 
 const POSES = {
@@ -127,6 +129,22 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
+  "PEREMPUAN": {
+    ...BASE_POSE,
+    rUpperX: 0.99,
+    rUpperY: 0.05,
+    rUpperZ: -0.90,
+    rLowerX: 2.40,
+    rLowerY: -2.00,
+    rLowerZ: 0,
+    rHandX: 0.92,
+    rHandY: 0.91,
+    rHandZ: 0.42,
+    fingers: [0.12, 0.85, 0.85, 0.85, 0.85],
+    wave: false,
+    chestPulse: false,
+    chinRub: true
+  },
   "AGONG": {
     ...BASE_POSE,
     rUpperX: 0.21,
@@ -155,7 +173,8 @@ const POSES = {
 const SEARCH_ALIASES = {
   ANDA: "AWAK",
   AYAH: "BAPA",
-  MAK: "IBU"
+  MAK: "IBU",
+  WANITA: "PEREMPUAN"
 };
 
 const SIGN_KEYS = Object.keys(POSES);
@@ -201,7 +220,6 @@ function applyCameraFit(vrm = currentVrm) {
 
   camera.aspect = aspect;
 
-  // Laras supaya avatar tampak besar tetapi ada ruang cukup bila tangan bergerak pada skrin telefon
   const portraitPadding = aspect < 0.72 ? 1.14 : aspect < 1 ? 1.06 : 0.98;
 
   if (vrm) {
@@ -533,7 +551,17 @@ function updateAvatarPose(dt) {
   const waveOffset = activePose.wave ? Math.sin(elapsed * 8) * 0.25 : 0;
   const pulseOffset = activePose.chestPulse ? Math.sin(elapsed * 4.5) * 0.06 : 0;
 
-  bones.rUpperArm.rotation.x = damp(bones.rUpperArm.rotation.x, (activePose.rUpperX ?? 0) + pulseOffset, 10, dt);
+  // Geselan atas ke bawah (naik/turun di sepanjang dagu)
+  const chinRubWave = activePose.chinRub ? Math.sin(elapsed * 7.5) : 0;
+  const chinRubUpperX = activePose.chinRub ? chinRubWave * 0.09 : 0;
+  const chinRubHandZ = activePose.chinRub ? chinRubWave * 0.14 : 0;
+
+  bones.rUpperArm.rotation.x = damp(
+    bones.rUpperArm.rotation.x,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX,
+    10,
+    dt
+  );
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(bones.rUpperArm.rotation.z, activePose.rUpperZ ?? 0, 10, dt);
 
@@ -546,7 +574,7 @@ function updateAvatarPose(dt) {
   if (bones.rHand) {
     bones.rHand.rotation.x = damp(bones.rHand.rotation.x, activePose.rHandX ?? 0, 12, dt);
     bones.rHand.rotation.y = damp(bones.rHand.rotation.y, activePose.rHandY ?? 0, 12, dt);
-    bones.rHand.rotation.z = damp(bones.rHand.rotation.z, (activePose.rHandZ ?? 0) + waveOffset, 12, dt);
+    bones.rHand.rotation.z = damp(bones.rHand.rotation.z, (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ, 12, dt);
   }
 
   if (bones.lUpperArm) {
@@ -650,6 +678,8 @@ if (SpeechRecognition) {
       selectSign("BAPA");
     } else if (transcript.includes("IBU") || transcript.includes("MAK")) {
       selectSign("IBU");
+    } else if (transcript.includes("PEREMPUAN") || transcript.includes("WANITA")) {
+      selectSign("PEREMPUAN");
     } else if (transcript.includes("AGONG")) {
       selectSign("AGONG");
     } else if (transcript.includes("MERDEKA")) {
