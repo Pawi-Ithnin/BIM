@@ -10,20 +10,19 @@ body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   background: #0b1220;
   color: #f8fafc;
-  min-height: 100dvh;
-  overflow-x: hidden;
-  overflow-y: auto;
+  height: 100dvh;
+  overflow: hidden; /* Elak skrin terskrol semasa avatar bergerak */
 }
 
 .app {
   width: 100%;
-  max-width: 390px;
-  min-height: 100dvh;
+  max-width: 480px; /* Lebih sesuai untuk pelbagai saiz skrin telefon moden */
+  height: 100dvh;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
-  gap: 7px;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  gap: 8px;
 }
 
 .topbar {
@@ -31,6 +30,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .badge {
@@ -67,6 +67,7 @@ body {
   position: relative;
   width: 100%;
   z-index: 30;
+  flex-shrink: 0;
 }
 
 .search-box {
@@ -121,7 +122,7 @@ body {
   background: #162033;
   border: 1px solid #3b82f6;
   border-radius: 12px;
-  max-height: 185px;
+  max-height: 210px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 6px;
@@ -160,41 +161,45 @@ body {
   text-align: center;
 }
 
-/* Skrin avatar lebih kecil dan padat */
+/* Skrin avatar fleksibel & luas supaya pergerakan tidak terpotong */
 .stage-wrap {
   position: relative;
   width: 100%;
-  height: clamp(185px, 34dvh, 255px);
-  min-height: 175px;
-  background: radial-gradient(circle at top, #1d3557, #0f172a 70%);
-  border-radius: 15px;
+  flex: 1 1 auto; /* Mengisi semua ruang kosong antara bar carian dan butang suara */
+  min-height: 320px; /* Jaminan ruang menegak minimum untuk badan penuh/separuh */
+  background: radial-gradient(circle at top, #1d3557, #0f172a 75%);
+  border-radius: 16px;
   overflow: hidden;
   border: 1px solid #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .canvas-host {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 6px; /* Padding dalaman supaya hujung tangan/pergerakan tidak rapat ke bucu */
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
 }
 
 .canvas-host canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
+  object-fit: contain;
 }
 
 .stage-status {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  max-width: calc(100% - 16px);
-  background: rgba(15, 23, 42, 0.78);
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  background: rgba(15, 23, 42, 0.82);
   border: 1px solid rgba(148, 163, 184, 0.25);
   color: #cbd5e1;
-  font-size: 10px;
-  padding: 4px 8px;
+  font-size: 11px;
+  padding: 5px 9px;
   border-radius: 8px;
   pointer-events: none;
   z-index: 5;
@@ -202,20 +207,20 @@ body {
 
 .adjust-panel {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 180px;
-  max-width: calc(100% - 12px);
-  max-height: calc(100% - 12px);
+  top: 8px;
+  right: 8px;
+  width: 190px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
   overflow-y: auto;
   background: rgba(15, 23, 42, 0.92);
   backdrop-filter: blur(8px);
   border: 1px solid #334155;
   border-radius: 12px;
-  padding: 7px 8px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   z-index: 10;
 }
 
@@ -228,13 +233,13 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .btn-mini {
   background: #475569;
   color: #fff;
-  padding: 3px 6px;
+  padding: 4px 7px;
   font-size: 10px;
 }
 
@@ -254,13 +259,13 @@ body {
 .btn-copy {
   background: #2563eb;
   color: #fff;
-  padding: 5px;
-  font-size: 10.5px;
-  min-height: 28px;
+  padding: 6px;
+  font-size: 11px;
+  min-height: 30px;
 }
 
 .status-text {
-  font-size: 9.5px;
+  font-size: 10px;
   color: #94a3b8;
   word-break: break-word;
 }
@@ -268,32 +273,18 @@ body {
 .footer-bar {
   display: flex;
   flex-direction: column;
-  margin-top: auto;
+  flex-shrink: 0;
 }
 
 .btn-voice {
   width: 100%;
-  padding: 12px;
-  min-height: 44px;
-  font-size: 14px;
+  padding: 13px;
+  min-height: 48px;
+  font-size: 15px;
   background: #2563eb;
   color: #fff;
 }
 
 .btn-voice.listening {
   background: #dc2626;
-}
-
-@media (max-width: 480px) {
-  .app {
-    max-width: 100%;
-    padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
-    gap: 6px;
-  }
-
-  .stage-wrap {
-    height: clamp(180px, 33dvh, 240px);
-    min-height: 170px;
-    border-radius: 14px;
-  }
 }
