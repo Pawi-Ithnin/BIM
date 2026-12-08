@@ -11,12 +11,12 @@ body {
   background: #0b1220;
   color: #f8fafc;
   height: 100dvh;
-  overflow: hidden; /* Elak skrin terskrol semasa avatar bergerak */
+  overflow: hidden;
 }
 
 .app {
   width: 100%;
-  max-width: 480px; /* Lebih sesuai untuk pelbagai saiz skrin telefon moden */
+  max-width: 480px;
   height: 100dvh;
   margin: 0 auto;
   display: flex;
@@ -60,7 +60,7 @@ body {
   color: #fff;
   padding: 7px 12px;
   font-size: 12px;
-  min-height: 34px;
+  min-height: 36px;
 }
 
 .search-wrap {
@@ -82,7 +82,7 @@ body {
   background: #1e293b;
   border: 1px solid #334155;
   color: #f8fafc;
-  padding: 10px 36px 10px 12px;
+  padding: 10px 38px 10px 12px;
   border-radius: 12px;
   font-size: 16px;
   outline: none;
@@ -101,12 +101,12 @@ body {
 .search-clear {
   position: absolute;
   right: 7px;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(51, 65, 85, 0.72);
+  background: rgba(51, 65, 85, 0.78);
   border: none;
   border-radius: 8px;
   color: #e2e8f0;
@@ -122,7 +122,7 @@ body {
   background: #162033;
   border: 1px solid #3b82f6;
   border-radius: 12px;
-  max-height: 210px;
+  max-height: 200px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 6px;
@@ -136,11 +136,11 @@ body {
   background: #1e293b;
   border: 1px solid #334155;
   color: #e2e8f0;
-  padding: 7px 10px;
+  padding: 7px 11px;
   border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
-  min-height: 34px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   cursor: pointer;
@@ -161,33 +161,29 @@ body {
   text-align: center;
 }
 
-/* Skrin avatar fleksibel & luas supaya pergerakan tidak terpotong */
 .stage-wrap {
   position: relative;
   width: 100%;
-  flex: 1 1 auto; /* Mengisi semua ruang kosong antara bar carian dan butang suara */
-  min-height: 320px; /* Jaminan ruang menegak minimum untuk badan penuh/separuh */
+  flex: 1 1 auto;
+  min-height: 280px;
   background: radial-gradient(circle at top, #1d3557, #0f172a 75%);
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid #1e293b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .canvas-host {
   position: absolute;
-  inset: 6px; /* Padding dalaman supaya hujung tangan/pergerakan tidak rapat ke bucu */
-  width: calc(100% - 12px);
-  height: calc(100% - 12px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 
 .canvas-host canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
-  object-fit: contain;
 }
 
 .stage-status {
@@ -209,7 +205,7 @@ body {
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 190px;
+  width: 186px;
   max-width: calc(100% - 16px);
   max-height: calc(100% - 16px);
   overflow-y: auto;
@@ -253,7 +249,7 @@ body {
 
 .slider-row input {
   width: 100%;
-  height: 16px;
+  height: 18px;
 }
 
 .btn-copy {
@@ -261,7 +257,7 @@ body {
   color: #fff;
   padding: 6px;
   font-size: 11px;
-  min-height: 30px;
+  min-height: 32px;
 }
 
 .status-text {
