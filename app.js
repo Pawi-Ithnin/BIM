@@ -16,9 +16,16 @@ const IDLE_POSE = {
   rHandY: 0,
   rHandZ: 0,
   lUpperX: 0.05,
+  lUpperY: 0,
   lUpperZ: -1.32,
   lLowerX: 0.25,
+  lLowerY: 0,
+  lLowerZ: 0,
+  lHandX: 0.1,
+  lHandY: 0,
+  lHandZ: 0,
   fingers: [0.3, 0.3, 0.3, 0.3, 0.3],
+  lFingers: [0.3, 0.3, 0.3, 0.3, 0.3],
   wave: false,
   chestPulse: false,
   chinRub: false,
@@ -26,7 +33,8 @@ const IDLE_POSE = {
   nosePoint: false,
   lipPoint: false,
   toothPoint: false,
-  mouthOpen: false
+  mouthOpen: false,
+  todayDown: false
 };
 
 const BASE_POSE = {
@@ -40,9 +48,16 @@ const BASE_POSE = {
   rHandY: -0.25,
   rHandZ: 0.1,
   lUpperX: 0.05,
+  lUpperY: 0,
   lUpperZ: -1.32,
   lLowerX: 0.25,
+  lLowerY: 0,
+  lLowerZ: 0,
+  lHandX: 0.1,
+  lHandY: 0,
+  lHandZ: 0,
   fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+  lFingers: [0.85, 0.85, 0.85, 0.85, 0.85],
   wave: false,
   chestPulse: false,
   chinRub: false,
@@ -50,7 +65,8 @@ const BASE_POSE = {
   nosePoint: false,
   lipPoint: false,
   toothPoint: false,
-  mouthOpen: false
+  mouthOpen: false,
+  todayDown: false
 };
 
 const POSES = {
@@ -264,6 +280,38 @@ const POSES = {
     toothPoint: false,
     mouthOpen: false
   },
+  "HARI INI": {
+    ...BASE_POSE,
+    rUpperX: 0.76,
+    rUpperY: 0.05,
+    rUpperZ: -0.41,
+    rLowerX: 0.95,
+    rLowerY: 1.80,
+    rLowerZ: 0,
+    rHandX: -0.31,
+    rHandY: 0.08,
+    rHandZ: 0.30,
+    lUpperX: 0.76,
+    lUpperY: -0.05,
+    lUpperZ: 0.41,
+    lLowerX: 0.95,
+    lLowerY: -1.80,
+    lLowerZ: 0,
+    lHandX: -0.31,
+    lHandY: -0.08,
+    lHandZ: -0.30,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    lFingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: false,
+    nosePoint: false,
+    lipPoint: false,
+    toothPoint: false,
+    mouthOpen: false,
+    todayDown: true
+  },
   "MERDEKA": {
     ...BASE_POSE,
     rUpperX: 0.95,
@@ -279,7 +327,8 @@ const SEARCH_ALIASES = {
   AYAH: "BAPA",
   MAK: "IBU",
   WANITA: "PEREMPUAN",
-  BAU: "BUSUK"
+  BAU: "BUSUK",
+  HARI: "HARI INI"
 };
 
 const SIGN_KEYS = Object.keys(POSES);
@@ -386,7 +435,8 @@ scene.add(rimLight);
 function clonePose(p) {
   return {
     ...p,
-    fingers: [...p.fingers]
+    fingers: [...(p.fingers || [0.3, 0.3, 0.3, 0.3, 0.3])],
+    lFingers: [...(p.lFingers || [0.3, 0.3, 0.3, 0.3, 0.3])]
   };
 }
 
@@ -618,6 +668,7 @@ function extractBones(vrm) {
     rHand: get("rightHand"),
     lUpperArm: get("leftUpperArm"),
     lLowerArm: get("leftLowerArm"),
+    lHand: get("leftHand"),
     rThumbProximal: get("rightThumbMetacarpal") || get("rightThumbProximal"),
     rThumbDistal: get("rightThumbDistal"),
     rIndexProximal: get("rightIndexProximal"),
@@ -631,7 +682,21 @@ function extractBones(vrm) {
     rRingDistal: get("rightRingDistal"),
     rLittleProximal: get("rightLittleProximal"),
     rLittleIntermediate: get("rightLittleIntermediate"),
-    rLittleDistal: get("rightLittleDistal")
+    rLittleDistal: get("rightLittleDistal"),
+    lThumbProximal: get("leftThumbMetacarpal") || get("leftThumbProximal"),
+    lThumbDistal: get("leftThumbDistal"),
+    lIndexProximal: get("leftIndexProximal"),
+    lIndexIntermediate: get("leftIndexIntermediate"),
+    lIndexDistal: get("leftIndexDistal"),
+    lMiddleProximal: get("leftMiddleProximal"),
+    lMiddleIntermediate: get("leftMiddleIntermediate"),
+    lMiddleDistal: get("leftMiddleDistal"),
+    lRingProximal: get("leftRingProximal"),
+    lRingIntermediate: get("leftRingIntermediate"),
+    lRingDistal: get("leftRingDistal"),
+    lLittleProximal: get("leftLittleProximal"),
+    lLittleIntermediate: get("leftLittleIntermediate"),
+    lLittleDistal: get("leftLittleDistal")
   };
 }
 
@@ -646,9 +711,21 @@ function applyFingerCurl(prox, mid, dist, curl, dt) {
   if (dist) dist.rotation.z = damp(dist.rotation.z, target * 0.75, 14, dt);
 }
 
+function applyLeftFingerCurl(prox, mid, dist, curl, dt) {
+  const target = -curl * 1.15;
+  if (prox) prox.rotation.z = damp(prox.rotation.z, target, 14, dt);
+  if (mid) mid.rotation.z = damp(mid.rotation.z, target * 0.9, 14, dt);
+  if (dist) dist.rotation.z = damp(dist.rotation.z, target * 0.75, 14, dt);
+}
+
 function applyThumbCurl(prox, dist, curl, dt) {
   if (prox) prox.rotation.y = damp(prox.rotation.y, -curl * 0.65, 14, dt);
   if (dist) dist.rotation.z = damp(dist.rotation.z, curl * 0.7, 14, dt);
+}
+
+function applyLeftThumbCurl(prox, dist, curl, dt) {
+  if (prox) prox.rotation.y = damp(prox.rotation.y, curl * 0.65, 14, dt);
+  if (dist) dist.rotation.z = damp(dist.rotation.z, -curl * 0.7, 14, dt);
 }
 
 function updateMouthExpression(vrm, dt) {
@@ -690,9 +767,13 @@ function updateAvatarPose(dt) {
   const toothPointUpperX = activePose.toothPoint ? toothPointWave * 0.05 : 0;
   const toothPointHandY = activePose.toothPoint ? toothPointWave * 0.08 : 0;
 
+  // Pergerakan ke bawah berulang secara serentak pada kedua-dua belah tangan untuk HARI INI
+  const todayDownWave = activePose.todayDown ? (Math.sin(elapsed * 6.5) + 1) * 0.5 : 0;
+  const todayDownOffset = activePose.todayDown ? -todayDownWave * 0.18 : 0;
+
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset,
     10,
     dt
   );
@@ -717,11 +798,24 @@ function updateAvatarPose(dt) {
   }
 
   if (bones.lUpperArm) {
-    bones.lUpperArm.rotation.x = damp(bones.lUpperArm.rotation.x, activePose.lUpperX ?? 0.05, 10, dt);
+    bones.lUpperArm.rotation.x = damp(
+      bones.lUpperArm.rotation.x,
+      (activePose.lUpperX ?? 0.05) + todayDownOffset,
+      10,
+      dt
+    );
+    bones.lUpperArm.rotation.y = damp(bones.lUpperArm.rotation.y, activePose.lUpperY ?? 0, 10, dt);
     bones.lUpperArm.rotation.z = damp(bones.lUpperArm.rotation.z, activePose.lUpperZ ?? -1.32, 10, dt);
   }
   if (bones.lLowerArm) {
     bones.lLowerArm.rotation.x = damp(bones.lLowerArm.rotation.x, activePose.lLowerX ?? 0.25, 10, dt);
+    bones.lLowerArm.rotation.y = damp(bones.lLowerArm.rotation.y, activePose.lLowerY ?? 0, 10, dt);
+    bones.lLowerArm.rotation.z = damp(bones.lLowerArm.rotation.z, activePose.lLowerZ ?? 0, 10, dt);
+  }
+  if (bones.lHand) {
+    bones.lHand.rotation.x = damp(bones.lHand.rotation.x, activePose.lHandX ?? 0.1, 12, dt);
+    bones.lHand.rotation.y = damp(bones.lHand.rotation.y, activePose.lHandY ?? 0, 12, dt);
+    bones.lHand.rotation.z = damp(bones.lHand.rotation.z, activePose.lHandZ ?? 0, 12, dt);
   }
 
   const [fThumb, fIndex, fMiddle, fRing, fLittle] = activePose.fingers;
@@ -730,6 +824,13 @@ function updateAvatarPose(dt) {
   applyFingerCurl(bones.rMiddleProximal, bones.rMiddleIntermediate, bones.rMiddleDistal, fMiddle, dt);
   applyFingerCurl(bones.rRingProximal, bones.rRingIntermediate, bones.rRingDistal, fRing, dt);
   applyFingerCurl(bones.rLittleProximal, bones.rLittleIntermediate, bones.rLittleDistal, fLittle, dt);
+
+  const [lfThumb, lfIndex, lfMiddle, lfRing, lfLittle] = activePose.lFingers || [0.3, 0.3, 0.3, 0.3, 0.3];
+  applyLeftThumbCurl(bones.lThumbProximal, bones.lThumbDistal, lfThumb, dt);
+  applyLeftFingerCurl(bones.lIndexProximal, bones.lIndexIntermediate, bones.lIndexDistal, lfIndex, dt);
+  applyLeftFingerCurl(bones.lMiddleProximal, bones.lMiddleIntermediate, bones.lMiddleDistal, lfMiddle, dt);
+  applyLeftFingerCurl(bones.lRingProximal, bones.lRingIntermediate, bones.lRingDistal, lfRing, dt);
+  applyLeftFingerCurl(bones.lLittleProximal, bones.lLittleIntermediate, bones.lLittleDistal, lfLittle, dt);
 
   updateMouthExpression(currentVrm, dt);
   currentVrm.update(dt);
@@ -832,6 +933,8 @@ if (SpeechRecognition) {
       selectSign("GIGI");
     } else if (transcript.includes("HIDUNG")) {
       selectSign("HIDUNG");
+    } else if (transcript.includes("HARI INI") || transcript.includes("HARI")) {
+      selectSign("HARI INI");
     } else if (transcript.includes("MERDEKA")) {
       selectSign("MERDEKA");
     } else {
