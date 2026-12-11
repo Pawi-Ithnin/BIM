@@ -21,7 +21,8 @@ const IDLE_POSE = {
   fingers: [0.3, 0.3, 0.3, 0.3, 0.3],
   wave: false,
   chestPulse: false,
-  chinRub: false
+  chinRub: false,
+  noseWave: false
 };
 
 const BASE_POSE = {
@@ -40,7 +41,8 @@ const BASE_POSE = {
   fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
   wave: false,
   chestPulse: false,
-  chinRub: false
+  chinRub: false,
+  noseWave: false
 };
 
 const POSES = {
@@ -160,6 +162,23 @@ const POSES = {
     wave: false,
     chestPulse: false
   },
+  "BUSUK": {
+    ...BASE_POSE,
+    rUpperX: 0.92,
+    rUpperY: 0.05,
+    rUpperZ: -0.95,
+    rLowerX: 2.35,
+    rLowerY: -1.95,
+    rLowerZ: 0,
+    rHandX: 0.75,
+    rHandY: 0.85,
+    rHandZ: 0.35,
+    fingers: [0.35, 0.35, 0.85, 0.85, 0.85],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: true
+  },
   "MERDEKA": {
     ...BASE_POSE,
     rUpperX: 0.95,
@@ -174,7 +193,8 @@ const SEARCH_ALIASES = {
   ANDA: "AWAK",
   AYAH: "BAPA",
   MAK: "IBU",
-  WANITA: "PEREMPUAN"
+  WANITA: "PEREMPUAN",
+  BAU: "BUSUK"
 };
 
 const SIGN_KEYS = Object.keys(POSES);
@@ -556,6 +576,9 @@ function updateAvatarPose(dt) {
   const chinRubUpperX = activePose.chinRub ? chinRubWave * 0.09 : 0;
   const chinRubHandZ = activePose.chinRub ? chinRubWave * 0.14 : 0;
 
+  // Gerakan kecil di hadapan hidung untuk isyarat BUSUK
+  const noseWaveOffset = activePose.noseWave ? Math.sin(elapsed * 7) * 0.12 : 0;
+
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
     (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX,
@@ -573,7 +596,7 @@ function updateAvatarPose(dt) {
 
   if (bones.rHand) {
     bones.rHand.rotation.x = damp(bones.rHand.rotation.x, activePose.rHandX ?? 0, 12, dt);
-    bones.rHand.rotation.y = damp(bones.rHand.rotation.y, activePose.rHandY ?? 0, 12, dt);
+    bones.rHand.rotation.y = damp(bones.rHand.rotation.y, (activePose.rHandY ?? 0) + noseWaveOffset, 12, dt);
     bones.rHand.rotation.z = damp(bones.rHand.rotation.z, (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ, 12, dt);
   }
 
@@ -682,6 +705,8 @@ if (SpeechRecognition) {
       selectSign("PEREMPUAN");
     } else if (transcript.includes("AGONG")) {
       selectSign("AGONG");
+    } else if (transcript.includes("BUSUK")) {
+      selectSign("BUSUK");
     } else if (transcript.includes("MERDEKA")) {
       selectSign("MERDEKA");
     } else {
