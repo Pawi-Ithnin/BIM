@@ -22,7 +22,11 @@ const IDLE_POSE = {
   wave: false,
   chestPulse: false,
   chinRub: false,
-  noseWave: false
+  noseWave: false,
+  nosePoint: false,
+  lipPoint: false,
+  toothPoint: false,
+  mouthOpen: false
 };
 
 const BASE_POSE = {
@@ -42,7 +46,11 @@ const BASE_POSE = {
   wave: false,
   chestPulse: false,
   chinRub: false,
-  noseWave: false
+  noseWave: false,
+  nosePoint: false,
+  lipPoint: false,
+  toothPoint: false,
+  mouthOpen: false
 };
 
 const POSES = {
@@ -179,6 +187,83 @@ const POSES = {
     chinRub: false,
     noseWave: true
   },
+  "BIBIR": {
+    ...BASE_POSE,
+    rUpperX: 0.91,
+    rUpperY: 0.05,
+    rUpperZ: -0.88,
+    rLowerX: 2.42,
+    rLowerY: -1.95,
+    rLowerZ: 0,
+    rHandX: 0.88,
+    rHandY: 0.78,
+    rHandZ: 0.38,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: false,
+    lipPoint: true
+  },
+  "DADA": {
+    ...BASE_POSE,
+    rUpperX: 1.62,
+    rUpperY: 0.05,
+    rUpperZ: -0.78,
+    rLowerX: 1.86,
+    rLowerY: -1.65,
+    rLowerZ: 0,
+    rHandX: 1.14,
+    rHandY: -0.10,
+    rHandZ: 0.22,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: false,
+    lipPoint: false
+  },
+  "GIGI": {
+    ...BASE_POSE,
+    rUpperX: 0.92,
+    rUpperY: 0.05,
+    rUpperZ: -0.81,
+    rLowerX: 2.36,
+    rLowerY: -1.95,
+    rLowerZ: 0,
+    rHandX: 0.84,
+    rHandY: 0.78,
+    rHandZ: 0.38,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: false,
+    lipPoint: false,
+    toothPoint: false,
+    mouthOpen: true
+  },
+  "HIDUNG": {
+    ...BASE_POSE,
+    rUpperX: 0.86,
+    rUpperY: 0.05,
+    rUpperZ: -0.85,
+    rLowerX: 2.36,
+    rLowerY: -1.95,
+    rLowerZ: 0,
+    rHandX: 0.78,
+    rHandY: 0.82,
+    rHandZ: 0.36,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: false,
+    nosePoint: false,
+    lipPoint: false,
+    toothPoint: false,
+    mouthOpen: false
+  },
   "MERDEKA": {
     ...BASE_POSE,
     rUpperX: 0.95,
@@ -231,6 +316,7 @@ let activeSign = "TIADA";
 let activePose = clonePose(IDLE_POSE);
 let elapsed = 0;
 let idleTimer = null;
+let currentMouthOpenAmount = 0;
 
 function applyCameraFit(vrm = currentVrm) {
   const rect = canvasHost.getBoundingClientRect();
@@ -565,6 +651,21 @@ function applyThumbCurl(prox, dist, curl, dt) {
   if (dist) dist.rotation.z = damp(dist.rotation.z, curl * 0.7, 14, dt);
 }
 
+function updateMouthExpression(vrm, dt) {
+  const targetAmount = activePose.mouthOpen ? 0.75 : 0;
+  currentMouthOpenAmount = damp(currentMouthOpenAmount, targetAmount, 12, dt);
+
+  const em = vrm.expressionManager;
+  if (!em) return;
+
+  const candidates = ["aa", "oh", "a", "ou"];
+  for (const name of candidates) {
+    try {
+      em.setValue(name, name === "aa" ? currentMouthOpenAmount : 0);
+    } catch {}
+  }
+}
+
 function updateAvatarPose(dt) {
   if (!currentVrm || !bones.rUpperArm) return;
 
@@ -579,9 +680,19 @@ function updateAvatarPose(dt) {
   // Gerakan kecil di hadapan hidung untuk isyarat BUSUK
   const noseWaveOffset = activePose.noseWave ? Math.sin(elapsed * 7) * 0.12 : 0;
 
+  // Gerakan kecil jari tunjuk di hadapan bibir untuk isyarat BIBIR
+  const lipPointWave = activePose.lipPoint ? Math.sin(elapsed * 6.5) : 0;
+  const lipPointUpperX = activePose.lipPoint ? lipPointWave * 0.05 : 0;
+  const lipPointHandY = activePose.lipPoint ? lipPointWave * 0.08 : 0;
+
+  // Gerakan kecil jari tunjuk menghala ke gigi untuk isyarat GIGI
+  const toothPointWave = activePose.toothPoint ? Math.sin(elapsed * 6.5) : 0;
+  const toothPointUpperX = activePose.toothPoint ? toothPointWave * 0.05 : 0;
+  const toothPointHandY = activePose.toothPoint ? toothPointWave * 0.08 : 0;
+
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX,
     10,
     dt
   );
@@ -596,7 +707,12 @@ function updateAvatarPose(dt) {
 
   if (bones.rHand) {
     bones.rHand.rotation.x = damp(bones.rHand.rotation.x, activePose.rHandX ?? 0, 12, dt);
-    bones.rHand.rotation.y = damp(bones.rHand.rotation.y, (activePose.rHandY ?? 0) + noseWaveOffset, 12, dt);
+    bones.rHand.rotation.y = damp(
+      bones.rHand.rotation.y,
+      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY,
+      12,
+      dt
+    );
     bones.rHand.rotation.z = damp(bones.rHand.rotation.z, (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ, 12, dt);
   }
 
@@ -615,6 +731,7 @@ function updateAvatarPose(dt) {
   applyFingerCurl(bones.rRingProximal, bones.rRingIntermediate, bones.rRingDistal, fRing, dt);
   applyFingerCurl(bones.rLittleProximal, bones.rLittleIntermediate, bones.rLittleDistal, fLittle, dt);
 
+  updateMouthExpression(currentVrm, dt);
   currentVrm.update(dt);
 }
 
@@ -707,6 +824,14 @@ if (SpeechRecognition) {
       selectSign("AGONG");
     } else if (transcript.includes("BUSUK")) {
       selectSign("BUSUK");
+    } else if (transcript.includes("BIBIR")) {
+      selectSign("BIBIR");
+    } else if (transcript.includes("DADA")) {
+      selectSign("DADA");
+    } else if (transcript.includes("GIGI")) {
+      selectSign("GIGI");
+    } else if (transcript.includes("HIDUNG")) {
+      selectSign("HIDUNG");
     } else if (transcript.includes("MERDEKA")) {
       selectSign("MERDEKA");
     } else {
