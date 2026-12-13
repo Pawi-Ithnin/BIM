@@ -34,7 +34,10 @@ const IDLE_POSE = {
   lipPoint: false,
   toothPoint: false,
   mouthOpen: false,
-  todayDown: false
+  todayDown: false,
+  blueShake: false,
+  yellowShake: false,
+  greenShake: false
 };
 
 const BASE_POSE = {
@@ -66,7 +69,10 @@ const BASE_POSE = {
   lipPoint: false,
   toothPoint: false,
   mouthOpen: false,
-  todayDown: false
+  todayDown: false,
+  blueShake: false,
+  yellowShake: false,
+  greenShake: false
 };
 
 const POSES = {
@@ -312,6 +318,81 @@ const POSES = {
     mouthOpen: false,
     todayDown: true
   },
+  "BIRU": {
+    ...BASE_POSE,
+    rUpperX: 0.58,
+    rUpperY: 0,
+    rUpperZ: 0.14,
+    rLowerX: 1.58,
+    rLowerY: -1.35,
+    rLowerZ: 0,
+    rHandX: -0.08,
+    rHandY: -0.20,
+    rHandZ: 0.05,
+    fingers: [0.92, 0.05, 0.05, 0.05, 0.05],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: false,
+    nosePoint: false,
+    lipPoint: false,
+    toothPoint: false,
+    mouthOpen: false,
+    todayDown: false,
+    blueShake: true,
+    yellowShake: false,
+    greenShake: false
+  },
+  "KUNING": {
+    ...BASE_POSE,
+    rUpperX: 0.69,
+    rUpperY: 0,
+    rUpperZ: -0.15,
+    rLowerX: 1.31,
+    rLowerY: -1.33,
+    rLowerZ: 0,
+    rHandX: 1.20,
+    rHandY: -0.22,
+    rHandZ: 0.28,
+    fingers: [0.53, 0.05, 0.59, 1.00, 1.00],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: false,
+    nosePoint: false,
+    lipPoint: false,
+    toothPoint: false,
+    mouthOpen: false,
+    todayDown: false,
+    blueShake: false,
+    yellowShake: true,
+    greenShake: false
+  },
+  "HIJAU": {
+    ...BASE_POSE,
+    rUpperX: 0.84,
+    rUpperY: 0,
+    rUpperZ: 0.10,
+    rLowerX: 1.42,
+    rLowerY: -2.00,
+    rLowerZ: 0,
+    rHandX: 0.25,
+    rHandY: -0.10,
+    rHandZ: -0.06,
+    fingers: [0.85, 0.05, 0.05, 0.85, 0.85],
+    wave: false,
+    chestPulse: false,
+    chinRub: false,
+    noseWave: false,
+    nosePoint: false,
+    lipPoint: false,
+    toothPoint: false,
+    mouthOpen: false,
+    todayDown: false,
+    blueShake: false,
+    yellowShake: false,
+    greenShake: true
+  },
   "MERDEKA": {
     ...BASE_POSE,
     rUpperX: 0.95,
@@ -346,7 +427,29 @@ const copyJsonBtn = document.getElementById("copyJsonBtn");
 const statusText = document.getElementById("statusText");
 const voiceBtn = document.getElementById("voiceBtn");
 
-const SLIDER_KEYS = ["rUpperX", "rUpperZ", "elbowBend", "rLowerY", "rHandX", "rHandZ", "palmYaw"];
+const SLIDER_KEYS = [
+  "rUpperX",
+  "rUpperZ",
+  "elbowBend",
+  "rLowerY",
+  "rHandX",
+  "rHandZ",
+  "palmYaw",
+  "fThumb",
+  "fIndex",
+  "fMiddle",
+  "fRing",
+  "fLittle"
+];
+
+const FINGER_SLIDER_INDEX = {
+  fThumb: 0,
+  fIndex: 1,
+  fMiddle: 2,
+  fRing: 3,
+  fLittle: 4
+};
+
 const sliders = {};
 const valueLabels = {};
 
@@ -446,6 +549,10 @@ function setStatus(msg) {
 }
 
 function getSliderValue(pose, key) {
+  if (key in FINGER_SLIDER_INDEX) {
+    const idx = FINGER_SLIDER_INDEX[key];
+    return Number(pose.fingers?.[idx] ?? 0.3);
+  }
   if (key === "elbowBend") {
     return Number(pose.rLowerX ?? 0);
   }
@@ -456,6 +563,14 @@ function getSliderValue(pose, key) {
 }
 
 function setPoseFromSlider(key, num) {
+  if (key in FINGER_SLIDER_INDEX) {
+    const idx = FINGER_SLIDER_INDEX[key];
+    if (!Array.isArray(activePose.fingers)) {
+      activePose.fingers = [0.3, 0.3, 0.3, 0.3, 0.3];
+    }
+    activePose.fingers[idx] = num;
+    return;
+  }
   if (key === "elbowBend") {
     activePose.rLowerX = num;
   } else if (key === "palmYaw") {
@@ -623,11 +738,12 @@ clearSearchBtn.addEventListener("click", () => {
 });
 
 SLIDER_KEYS.forEach((k) => {
+  if (!sliders[k]) return;
   sliders[k].addEventListener("input", () => {
     clearIdleTimer();
     const num = parseFloat(sliders[k].value);
     setPoseFromSlider(k, num);
-    valueLabels[k].textContent = num.toFixed(2);
+    if (valueLabels[k]) valueLabels[k].textContent = num.toFixed(2);
   });
 });
 
@@ -771,6 +887,17 @@ function updateAvatarPose(dt) {
   const todayDownWave = activePose.todayDown ? (Math.sin(elapsed * 6.5) + 1) * 0.5 : 0;
   const todayDownOffset = activePose.todayDown ? -todayDownWave * 0.18 : 0;
 
+  // Goncangan kecil pergelangan tangan (bentuk tangan B) untuk isyarat BIRU
+  const blueShakeYaw = activePose.blueShake ? Math.sin(elapsed * 11) * 0.18 : 0;
+  const blueShakeRoll = activePose.blueShake ? Math.sin(elapsed * 11) * 0.10 : 0;
+
+  // Pusing depan-belakang pada tapak tangan untuk isyarat KUNING
+  const yellowShakePitch = activePose.yellowShake ? Math.sin(elapsed * 8.5) * 0.24 : 0;
+
+  // Goncangan kecil pergelangan tangan untuk isyarat HIJAU
+  const greenShakeYaw = activePose.greenShake ? Math.sin(elapsed * 10.5) * 0.18 : 0;
+  const greenShakeRoll = activePose.greenShake ? Math.sin(elapsed * 10.5) * 0.10 : 0;
+
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
     (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset,
@@ -787,14 +914,24 @@ function updateAvatarPose(dt) {
   }
 
   if (bones.rHand) {
-    bones.rHand.rotation.x = damp(bones.rHand.rotation.x, activePose.rHandX ?? 0, 12, dt);
-    bones.rHand.rotation.y = damp(
-      bones.rHand.rotation.y,
-      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY,
+    bones.rHand.rotation.x = damp(
+      bones.rHand.rotation.x,
+      (activePose.rHandX ?? 0) + yellowShakePitch,
       12,
       dt
     );
-    bones.rHand.rotation.z = damp(bones.rHand.rotation.z, (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ, 12, dt);
+    bones.rHand.rotation.y = damp(
+      bones.rHand.rotation.y,
+      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + blueShakeYaw + greenShakeYaw,
+      12,
+      dt
+    );
+    bones.rHand.rotation.z = damp(
+      bones.rHand.rotation.z,
+      (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ + blueShakeRoll + greenShakeRoll,
+      12,
+      dt
+    );
   }
 
   if (bones.lUpperArm) {
@@ -935,6 +1072,12 @@ if (SpeechRecognition) {
       selectSign("HIDUNG");
     } else if (transcript.includes("HARI INI") || transcript.includes("HARI")) {
       selectSign("HARI INI");
+    } else if (transcript.includes("BIRU")) {
+      selectSign("BIRU");
+    } else if (transcript.includes("KUNING")) {
+      selectSign("KUNING");
+    } else if (transcript.includes("HIJAU")) {
+      selectSign("HIJAU");
     } else if (transcript.includes("MERDEKA")) {
       selectSign("MERDEKA");
     } else {
