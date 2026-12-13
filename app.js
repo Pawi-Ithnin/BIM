@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 
 const VRM_URL = "./pawi.vrm";
-const IDLE_DELAY_MS = 2800;
+const IDLE_DELAY_MS = 2100;
 
 const IDLE_POSE = {
   rUpperX: 0.05,
@@ -820,33 +820,33 @@ function damp(current, target, lambda, dt) {
   return THREE.MathUtils.lerp(current, target, 1 - Math.exp(-lambda * dt));
 }
 
-function applyFingerCurl(prox, mid, dist, curl, dt) {
+function applyFingerCurl(prox, mid, dist, curl, dt, lambda = 26) {
   const target = curl * 1.15;
-  if (prox) prox.rotation.z = damp(prox.rotation.z, target, 14, dt);
-  if (mid) mid.rotation.z = damp(mid.rotation.z, target * 0.9, 14, dt);
-  if (dist) dist.rotation.z = damp(dist.rotation.z, target * 0.75, 14, dt);
+  if (prox) prox.rotation.z = damp(prox.rotation.z, target, lambda, dt);
+  if (mid) mid.rotation.z = damp(mid.rotation.z, target * 0.9, lambda, dt);
+  if (dist) dist.rotation.z = damp(dist.rotation.z, target * 0.75, lambda, dt);
 }
 
-function applyLeftFingerCurl(prox, mid, dist, curl, dt) {
+function applyLeftFingerCurl(prox, mid, dist, curl, dt, lambda = 26) {
   const target = -curl * 1.15;
-  if (prox) prox.rotation.z = damp(prox.rotation.z, target, 14, dt);
-  if (mid) mid.rotation.z = damp(mid.rotation.z, target * 0.9, 14, dt);
-  if (dist) dist.rotation.z = damp(dist.rotation.z, target * 0.75, 14, dt);
+  if (prox) prox.rotation.z = damp(prox.rotation.z, target, lambda, dt);
+  if (mid) mid.rotation.z = damp(mid.rotation.z, target * 0.9, lambda, dt);
+  if (dist) dist.rotation.z = damp(dist.rotation.z, target * 0.75, lambda, dt);
 }
 
-function applyThumbCurl(prox, dist, curl, dt) {
-  if (prox) prox.rotation.y = damp(prox.rotation.y, -curl * 0.65, 14, dt);
-  if (dist) dist.rotation.z = damp(dist.rotation.z, curl * 0.7, 14, dt);
+function applyThumbCurl(prox, dist, curl, dt, lambda = 26) {
+  if (prox) prox.rotation.y = damp(prox.rotation.y, -curl * 0.65, lambda, dt);
+  if (dist) dist.rotation.z = damp(dist.rotation.z, curl * 0.7, lambda, dt);
 }
 
-function applyLeftThumbCurl(prox, dist, curl, dt) {
-  if (prox) prox.rotation.y = damp(prox.rotation.y, curl * 0.65, 14, dt);
-  if (dist) dist.rotation.z = damp(dist.rotation.z, -curl * 0.7, 14, dt);
+function applyLeftThumbCurl(prox, dist, curl, dt, lambda = 26) {
+  if (prox) prox.rotation.y = damp(prox.rotation.y, curl * 0.65, lambda, dt);
+  if (dist) dist.rotation.z = damp(dist.rotation.z, -curl * 0.7, lambda, dt);
 }
 
 function updateMouthExpression(vrm, dt) {
   const targetAmount = activePose.mouthOpen ? 0.75 : 0;
-  currentMouthOpenAmount = damp(currentMouthOpenAmount, targetAmount, 12, dt);
+  currentMouthOpenAmount = damp(currentMouthOpenAmount, targetAmount, 18, dt);
 
   const em = vrm.expressionManager;
   if (!em) return;
@@ -861,6 +861,11 @@ function updateMouthExpression(vrm, dt) {
 
 function updateAvatarPose(dt) {
   if (!currentVrm || !bones.rUpperArm) return;
+
+  const isIdle = activeSign === "TIADA";
+  const armLambda = isIdle ? 11 : 24;
+  const handLambda = isIdle ? 13 : 26;
+  const fingerLambda = isIdle ? 14 : 28;
 
   const waveOffset = activePose.wave ? Math.sin(elapsed * 8) * 0.25 : 0;
   const pulseOffset = activePose.chestPulse ? Math.sin(elapsed * 4.5) * 0.06 : 0;
@@ -901,35 +906,35 @@ function updateAvatarPose(dt) {
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
     (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset,
-    10,
+    armLambda,
     dt
   );
-  bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
-  bones.rUpperArm.rotation.z = damp(bones.rUpperArm.rotation.z, activePose.rUpperZ ?? 0, 10, dt);
+  bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, armLambda, dt);
+  bones.rUpperArm.rotation.z = damp(bones.rUpperArm.rotation.z, activePose.rUpperZ ?? 0, armLambda, dt);
 
   if (bones.rLowerArm) {
-    bones.rLowerArm.rotation.x = damp(bones.rLowerArm.rotation.x, (activePose.rLowerX ?? 0) + pulseOffset * 1.1, 10, dt);
-    bones.rLowerArm.rotation.y = damp(bones.rLowerArm.rotation.y, activePose.rLowerY ?? 0, 10, dt);
-    bones.rLowerArm.rotation.z = damp(bones.rLowerArm.rotation.z, activePose.rLowerZ ?? 0, 10, dt);
+    bones.rLowerArm.rotation.x = damp(bones.rLowerArm.rotation.x, (activePose.rLowerX ?? 0) + pulseOffset * 1.1, armLambda, dt);
+    bones.rLowerArm.rotation.y = damp(bones.rLowerArm.rotation.y, activePose.rLowerY ?? 0, armLambda, dt);
+    bones.rLowerArm.rotation.z = damp(bones.rLowerArm.rotation.z, activePose.rLowerZ ?? 0, armLambda, dt);
   }
 
   if (bones.rHand) {
     bones.rHand.rotation.x = damp(
       bones.rHand.rotation.x,
       (activePose.rHandX ?? 0) + yellowShakePitch,
-      12,
+      handLambda,
       dt
     );
     bones.rHand.rotation.y = damp(
       bones.rHand.rotation.y,
       (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + blueShakeYaw + greenShakeYaw,
-      12,
+      handLambda,
       dt
     );
     bones.rHand.rotation.z = damp(
       bones.rHand.rotation.z,
       (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ + blueShakeRoll + greenShakeRoll,
-      12,
+      handLambda,
       dt
     );
   }
@@ -938,36 +943,36 @@ function updateAvatarPose(dt) {
     bones.lUpperArm.rotation.x = damp(
       bones.lUpperArm.rotation.x,
       (activePose.lUpperX ?? 0.05) + todayDownOffset,
-      10,
+      armLambda,
       dt
     );
-    bones.lUpperArm.rotation.y = damp(bones.lUpperArm.rotation.y, activePose.lUpperY ?? 0, 10, dt);
-    bones.lUpperArm.rotation.z = damp(bones.lUpperArm.rotation.z, activePose.lUpperZ ?? -1.32, 10, dt);
+    bones.lUpperArm.rotation.y = damp(bones.lUpperArm.rotation.y, activePose.lUpperY ?? 0, armLambda, dt);
+    bones.lUpperArm.rotation.z = damp(bones.lUpperArm.rotation.z, activePose.lUpperZ ?? -1.32, armLambda, dt);
   }
   if (bones.lLowerArm) {
-    bones.lLowerArm.rotation.x = damp(bones.lLowerArm.rotation.x, activePose.lLowerX ?? 0.25, 10, dt);
-    bones.lLowerArm.rotation.y = damp(bones.lLowerArm.rotation.y, activePose.lLowerY ?? 0, 10, dt);
-    bones.lLowerArm.rotation.z = damp(bones.lLowerArm.rotation.z, activePose.lLowerZ ?? 0, 10, dt);
+    bones.lLowerArm.rotation.x = damp(bones.lLowerArm.rotation.x, activePose.lLowerX ?? 0.25, armLambda, dt);
+    bones.lLowerArm.rotation.y = damp(bones.lLowerArm.rotation.y, activePose.lLowerY ?? 0, armLambda, dt);
+    bones.lLowerArm.rotation.z = damp(bones.lLowerArm.rotation.z, activePose.lLowerZ ?? 0, armLambda, dt);
   }
   if (bones.lHand) {
-    bones.lHand.rotation.x = damp(bones.lHand.rotation.x, activePose.lHandX ?? 0.1, 12, dt);
-    bones.lHand.rotation.y = damp(bones.lHand.rotation.y, activePose.lHandY ?? 0, 12, dt);
-    bones.lHand.rotation.z = damp(bones.lHand.rotation.z, activePose.lHandZ ?? 0, 12, dt);
+    bones.lHand.rotation.x = damp(bones.lHand.rotation.x, activePose.lHandX ?? 0.1, handLambda, dt);
+    bones.lHand.rotation.y = damp(bones.lHand.rotation.y, activePose.lHandY ?? 0, handLambda, dt);
+    bones.lHand.rotation.z = damp(bones.lHand.rotation.z, activePose.lHandZ ?? 0, handLambda, dt);
   }
 
   const [fThumb, fIndex, fMiddle, fRing, fLittle] = activePose.fingers;
-  applyThumbCurl(bones.rThumbProximal, bones.rThumbDistal, fThumb, dt);
-  applyFingerCurl(bones.rIndexProximal, bones.rIndexIntermediate, bones.rIndexDistal, fIndex, dt);
-  applyFingerCurl(bones.rMiddleProximal, bones.rMiddleIntermediate, bones.rMiddleDistal, fMiddle, dt);
-  applyFingerCurl(bones.rRingProximal, bones.rRingIntermediate, bones.rRingDistal, fRing, dt);
-  applyFingerCurl(bones.rLittleProximal, bones.rLittleIntermediate, bones.rLittleDistal, fLittle, dt);
+  applyThumbCurl(bones.rThumbProximal, bones.rThumbDistal, fThumb, dt, fingerLambda);
+  applyFingerCurl(bones.rIndexProximal, bones.rIndexIntermediate, bones.rIndexDistal, fIndex, dt, fingerLambda);
+  applyFingerCurl(bones.rMiddleProximal, bones.rMiddleIntermediate, bones.rMiddleDistal, fMiddle, dt, fingerLambda);
+  applyFingerCurl(bones.rRingProximal, bones.rRingIntermediate, bones.rRingDistal, fRing, dt, fingerLambda);
+  applyFingerCurl(bones.rLittleProximal, bones.rLittleIntermediate, bones.rLittleDistal, fLittle, dt, fingerLambda);
 
   const [lfThumb, lfIndex, lfMiddle, lfRing, lfLittle] = activePose.lFingers || [0.3, 0.3, 0.3, 0.3, 0.3];
-  applyLeftThumbCurl(bones.lThumbProximal, bones.lThumbDistal, lfThumb, dt);
-  applyLeftFingerCurl(bones.lIndexProximal, bones.lIndexIntermediate, bones.lIndexDistal, lfIndex, dt);
-  applyLeftFingerCurl(bones.lMiddleProximal, bones.lMiddleIntermediate, bones.lMiddleDistal, lfMiddle, dt);
-  applyLeftFingerCurl(bones.lRingProximal, bones.lRingIntermediate, bones.lRingDistal, lfRing, dt);
-  applyLeftFingerCurl(bones.lLittleProximal, bones.lLittleIntermediate, bones.lLittleDistal, lfLittle, dt);
+  applyLeftThumbCurl(bones.lThumbProximal, bones.lThumbDistal, lfThumb, dt, fingerLambda);
+  applyLeftFingerCurl(bones.lIndexProximal, bones.lIndexIntermediate, bones.lIndexDistal, lfIndex, dt, fingerLambda);
+  applyLeftFingerCurl(bones.lMiddleProximal, bones.lMiddleIntermediate, bones.lMiddleDistal, lfMiddle, dt, fingerLambda);
+  applyLeftFingerCurl(bones.lRingProximal, bones.lRingIntermediate, bones.lRingDistal, lfRing, dt, fingerLambda);
+  applyLeftFingerCurl(bones.lLittleProximal, bones.lLittleIntermediate, bones.lLittleDistal, lfLittle, dt, fingerLambda);
 
   updateMouthExpression(currentVrm, dt);
   currentVrm.update(dt);
@@ -1028,96 +1033,200 @@ window.addEventListener("resize", () => {
   applyCameraFit(currentVrm);
 });
 
+const VOICE_SIGN_MAP = {
+  SAYA: ["SAYA"],
+  AWAK: ["AWAK", "ANDA"],
+  DIA: ["DIA"],
+  BAPA: ["BAPA", "AYAH"],
+  IBU: ["IBU", "MAK"],
+  PEREMPUAN: ["PEREMPUAN", "WANITA"],
+  AGONG: ["AGONG"],
+  BUSUK: ["BUSUK", "BAU"],
+  BIBIR: ["BIBIR"],
+  DADA: ["DADA"],
+  GIGI: ["GIGI"],
+  HIDUNG: ["HIDUNG"],
+  "HARI INI": ["HARI INI", "HARI"],
+  BIRU: ["BIRU"],
+  KUNING: ["KUNING"],
+  HIJAU: ["HIJAU"],
+  MERDEKA: ["MERDEKA"]
+};
+
+const WORD_TO_NUMBER = {
+  SATU: "1",
+  DUA: "2",
+  TIGA: "3",
+  EMPAT: "4",
+  LIMA: "5",
+  ENAM: "6",
+  TUJUH: "7",
+  LAPAN: "8",
+  SEMBILAN: "9",
+  SEPULUH: "10"
+};
+
+const SORTED_VOICE_ENTRIES = Object.entries(VOICE_SIGN_MAP).sort(
+  (a, b) => Math.max(...b[1].map((w) => w.length)) - Math.max(...a[1].map((w) => w.length))
+);
+
+function hasPhrase(text, phrase) {
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  return new RegExp(`(?:^|\\b)${escaped}(?:\\b|$)`, "i").test(text);
+}
+
+function findSignInText(rawText) {
+  const clean = (rawText || "")
+    .toUpperCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!clean) return null;
+
+  for (const [signKey, keywords] of SORTED_VOICE_ENTRIES) {
+    if (!POSES[signKey]) continue;
+    if (keywords.some((kw) => hasPhrase(clean, kw))) {
+      return signKey;
+    }
+  }
+
+  const digitMatch = clean.match(/\b(10|[1-9])\b/);
+  if (digitMatch && POSES[digitMatch[1]]) {
+    return digitMatch[1];
+  }
+
+  for (const [word, numKey] of Object.entries(WORD_TO_NUMBER)) {
+    if (hasPhrase(clean, word) && POSES[numKey]) {
+      return numKey;
+    }
+  }
+
+  return null;
+}
+
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isListening = false;
+let lastTriggeredSign = null;
+let lastTriggeredAt = 0;
+
+function triggerSignImmediate(signKey, spokenText, isFinal) {
+  if (!signKey || !POSES[signKey]) return;
+  const now = performance.now();
+
+  if (signKey === lastTriggeredSign && now - lastTriggeredAt < 350) {
+    return;
+  }
+
+  lastTriggeredSign = signKey;
+  lastTriggeredAt = now;
+
+  selectSign(signKey);
+  if (searchInput) {
+    searchInput.value = signKey;
+    clearSearchBtn?.classList.remove("hidden");
+  }
+  setStatus(isFinal ? `Suara: "${spokenText}" → ${signKey}` : `Dikesan: "${spokenText}" → ${signKey}`);
+}
+
+function stopVoiceMode(resetToIdle = true) {
+  isListening = false;
+  lastTriggeredSign = null;
+  voiceBtn.classList.remove("listening");
+  voiceBtn.textContent = "Mula Dengar Suara";
+  if (recognition) {
+    try {
+      recognition.stop();
+    } catch {}
+  }
+  if (resetToIdle) {
+    setIdlePose();
+  }
+}
 
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
   recognition.lang = "ms-MY";
   recognition.continuous = true;
-  recognition.interimResults = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 3;
+
+  recognition.onstart = () => {
+    setStatus("Mendengar suara (ms-MY)...");
+  };
 
   recognition.onresult = (event) => {
-    const last = event.results[event.results.length - 1];
-    const transcript = (last[0]?.transcript || "").trim().toUpperCase();
-    if (!transcript) {
-      setIdlePose();
-      return;
-    }
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const res = event.results[i];
+      const isFinal = Boolean(res.isFinal);
 
-    if (transcript.includes("SAYA")) {
-      selectSign("SAYA");
-    } else if (transcript.includes("AWAK") || transcript.includes("ANDA")) {
-      selectSign("AWAK");
-    } else if (transcript.includes("DIA")) {
-      selectSign("DIA");
-    } else if (transcript.includes("BAPA") || transcript.includes("AYAH")) {
-      selectSign("BAPA");
-    } else if (transcript.includes("IBU") || transcript.includes("MAK")) {
-      selectSign("IBU");
-    } else if (transcript.includes("PEREMPUAN") || transcript.includes("WANITA")) {
-      selectSign("PEREMPUAN");
-    } else if (transcript.includes("AGONG")) {
-      selectSign("AGONG");
-    } else if (transcript.includes("BUSUK")) {
-      selectSign("BUSUK");
-    } else if (transcript.includes("BIBIR")) {
-      selectSign("BIBIR");
-    } else if (transcript.includes("DADA")) {
-      selectSign("DADA");
-    } else if (transcript.includes("GIGI")) {
-      selectSign("GIGI");
-    } else if (transcript.includes("HIDUNG")) {
-      selectSign("HIDUNG");
-    } else if (transcript.includes("HARI INI") || transcript.includes("HARI")) {
-      selectSign("HARI INI");
-    } else if (transcript.includes("BIRU")) {
-      selectSign("BIRU");
-    } else if (transcript.includes("KUNING")) {
-      selectSign("KUNING");
-    } else if (transcript.includes("HIJAU")) {
-      selectSign("HIJAU");
-    } else if (transcript.includes("MERDEKA")) {
-      selectSign("MERDEKA");
-    } else {
-      const numMatch = transcript.match(/\b(10|[1-9])\b/);
-      if (numMatch && POSES[numMatch[1]]) {
-        selectSign(numMatch[1]);
-      } else {
-        setIdlePose();
+      for (let alt = 0; alt < res.length; alt++) {
+        const transcript = (res[alt]?.transcript || "").trim();
+        if (!transcript) continue;
+
+        const matchedSign = findSignInText(transcript);
+        if (matchedSign) {
+          triggerSignImmediate(matchedSign, transcript, isFinal);
+          return;
+        }
+      }
+
+      const primaryText = (res[0]?.transcript || "").trim();
+      if (primaryText) {
+        setStatus(isFinal ? `Suara: "${primaryText}"` : `Mendengar: "${primaryText}"...`);
       }
     }
   };
 
+  recognition.onerror = (event) => {
+    if (event.error === "no-speech") return;
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      setStatus("Akses mikrofon disekat.");
+      stopVoiceMode(false);
+    } else if (event.error === "audio-capture") {
+      setStatus("Mikrofon tidak dijumpai.");
+      stopVoiceMode(false);
+    } else if (event.error !== "aborted") {
+      setStatus(`Ralat suara: ${event.error}`);
+    }
+  };
+
   recognition.onend = () => {
-    if (isListening) {
+    if (!isListening) return;
+    setTimeout(() => {
+      if (!isListening) return;
       try {
         recognition.start();
-      } catch {}
-    } else {
-      setIdlePose();
-    }
+      } catch {
+        stopVoiceMode(false);
+        setStatus("Suara terhenti. Tekan Mula Dengar Suara.");
+      }
+    }, 60);
   };
 }
 
 voiceBtn.addEventListener("click", () => {
   if (!recognition) {
-    setStatus("Browser tidak sokong suara.");
+    setStatus("Pelayar tidak menyokong suara.");
     return;
   }
-  isListening = !isListening;
-  voiceBtn.classList.toggle("listening", isListening);
-  voiceBtn.textContent = isListening ? "Berhenti Dengar Suara" : "Mula Dengar Suara";
 
-  try {
-    if (isListening) {
+  if (!isListening) {
+    isListening = true;
+    lastTriggeredSign = null;
+    voiceBtn.classList.add("listening");
+    voiceBtn.textContent = "Berhenti Dengar Suara";
+    try {
       recognition.start();
-    } else {
-      recognition.stop();
-      setIdlePose();
+    } catch {
+      stopVoiceMode(false);
+      setStatus("Gagal mula dengar suara.");
     }
-  } catch {}
+  } else {
+    stopVoiceMode(true);
+    setStatus("Dengar suara dihentikan.");
+  }
 });
 
 setIdlePose();
