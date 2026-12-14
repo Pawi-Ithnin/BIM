@@ -342,6 +342,8 @@ body {
 
   .stage-wrap {
     border-radius: 14px;
+    max-height: 58dvh;
+    align-self: center;
   }
 
   .adjust-panel {
