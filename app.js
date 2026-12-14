@@ -478,28 +478,28 @@ function applyCameraFit(vrm = currentVrm) {
 
   camera.aspect = aspect;
 
-  const portraitPadding = aspect < 0.72 ? 1.14 : aspect < 1 ? 1.04 : 0.96;
-
   if (vrm) {
     vrm.scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(vrm.scene);
     if (!box.isEmpty()) {
       const modelHeight = Math.max(0.5, box.max.y - box.min.y);
-      const modelWidth = Math.max(0.4, box.max.x - box.min.x);
 
-      // Ruang lega di atas kepala (1.03) tanpa ruang kosong berlebihan, potongan bawah di peha (0.49)
-      const topY = box.min.y + modelHeight * 1.03;
+      // Atas kepala selamat (1.035) dan potongan bawah sekitar peha (0.49)
+      const topY = box.min.y + modelHeight * 1.035;
       const bottomY = box.min.y + modelHeight * 0.49;
       const spanHeight = Math.max(0.5, topY - bottomY);
       const midY = (topY + bottomY) * 0.5;
+
+      // Ruang lebar untuk siku & tangan ketika isyarat aktif supaya tidak terpotong di tepi
+      const signReachWidth = modelHeight * 0.88;
 
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
       const halfTanV = Math.tan(fovRad / 2);
       const halfTanH = halfTanV * aspect;
 
       const distByHeight = (spanHeight / 2) / halfTanV;
-      const distByWidth = ((modelWidth * 1.32) / 2) / Math.max(halfTanH, 0.25);
-      const dist = Math.max(distByHeight, distByWidth, 1.25) * portraitPadding;
+      const distByWidth = (signReachWidth / 2) / Math.max(halfTanH, 0.25);
+      const dist = Math.max(distByHeight, distByWidth, 1.3);
 
       lookTarget.set(0, midY, 0);
       camera.position.set(0, midY, dist);
@@ -511,7 +511,7 @@ function applyCameraFit(vrm = currentVrm) {
   }
 
   lookTarget.set(0, 1.04, 0);
-  camera.position.set(0, 1.04, 1.65 * portraitPadding);
+  camera.position.set(0, 1.04, 1.65);
   camera.lookAt(lookTarget);
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
