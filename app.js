@@ -37,7 +37,9 @@ const IDLE_POSE = {
   todayDown: false,
   blueShake: false,
   yellowShake: false,
-  greenShake: false
+  greenShake: false,
+  fastingSlide: false,
+  breakFastMove: false
 };
 
 const BASE_POSE = {
@@ -72,7 +74,9 @@ const BASE_POSE = {
   todayDown: false,
   blueShake: false,
   yellowShake: false,
-  greenShake: false
+  greenShake: false,
+  fastingSlide: false,
+  breakFastMove: false
 };
 
 const POSES = {
@@ -226,6 +230,49 @@ const POSES = {
     chinRub: false,
     noseWave: false,
     lipPoint: true
+  },
+  "PUASA": {
+    ...BASE_POSE,
+    rUpperX: 0.71,
+    rUpperY: 0.05,
+    rUpperZ: -0.85,
+    rLowerX: 2.32,
+    rLowerY: -1.95,
+    rLowerZ: 0,
+    rHandX: 1.20,
+    rHandY: 0.78,
+    rHandZ: 0.38,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    fastingSlide: true
+  },
+  "BUKA PUASA": {
+    ...BASE_POSE,
+    rUpperX: 0.15,
+    rUpperY: 0.05,
+    rUpperZ: 0.49,
+    rLowerX: 2.40,
+    rLowerY: -2.00,
+    rLowerZ: 0,
+    rHandX: 0.95,
+    rHandY: 0.55,
+    rHandZ: 0.32,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    mouthOpen: true,
+    breakFastMove: true
+  },
+  "NIAT": {
+    ...BASE_POSE,
+    rUpperX: 1.23,
+    rUpperY: 0.05,
+    rUpperZ: -1.22,
+    rLowerX: 2.12,
+    rLowerY: -1.85,
+    rLowerZ: 0,
+    rHandX: 1.03,
+    rHandY: 0.98,
+    rHandZ: 0.25,
+    fingers: [0.05, 0.05, 0.85, 0.85, 0.00],
+    chestPulse: false
   },
   "DADA": {
     ...BASE_POSE,
@@ -409,7 +456,11 @@ const SEARCH_ALIASES = {
   MAK: "IBU",
   WANITA: "PEREMPUAN",
   BAU: "BUSUK",
-  HARI: "HARI INI"
+  HARI: "HARI INI",
+  BERPUASA: "PUASA",
+  SUNGKAI: "BUKA PUASA",
+  BERBUKA: "BUKA PUASA",
+  BERNIAT: "NIAT"
 };
 
 const SIGN_KEYS = Object.keys(POSES);
@@ -895,17 +946,35 @@ function updateAvatarPose(dt) {
   const greenShakeYaw = activePose.greenShake ? Math.sin(elapsed * 10.5) * 0.18 : 0;
   const greenShakeRoll = activePose.greenShake ? Math.sin(elapsed * 10.5) * 0.10 : 0;
 
+  // PUASA: gerak Bahu Z (rUpperZ) ke arah belakang/sisi (0 -> 1 -> 0)
+  const fastingPull = activePose.fastingSlide ? (Math.sin(elapsed * 3.2) + 1) * 0.5 : 0;
+  const fastingUpperZ = activePose.fastingSlide ? fastingPull * 0.65 : 0;
+
+  // BUKA PUASA: dari bawah menggenggam (0) naik ke atas (1) dengan jari terbuka
+  const breakFastRise = activePose.breakFastMove ? (Math.sin(elapsed * 2.6) + 1) * 0.5 : 0;
+  const breakFastUpperX = activePose.breakFastMove ? THREE.MathUtils.lerp(0.85, 0, breakFastRise) : 0;
+
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX,
     10,
     dt
   );
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
-  bones.rUpperArm.rotation.z = damp(bones.rUpperArm.rotation.z, activePose.rUpperZ ?? 0, 10, dt);
+  bones.rUpperArm.rotation.z = damp(
+    bones.rUpperArm.rotation.z,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ,
+    10,
+    dt
+  );
 
   if (bones.rLowerArm) {
-    bones.rLowerArm.rotation.x = damp(bones.rLowerArm.rotation.x, (activePose.rLowerX ?? 0) + pulseOffset * 1.1, 10, dt);
+    bones.rLowerArm.rotation.x = damp(
+      bones.rLowerArm.rotation.x,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1,
+      10,
+      dt
+    );
     bones.rLowerArm.rotation.y = damp(bones.rLowerArm.rotation.y, activePose.rLowerY ?? 0, 10, dt);
     bones.rLowerArm.rotation.z = damp(bones.rLowerArm.rotation.z, activePose.rLowerZ ?? 0, 10, dt);
   }
@@ -952,7 +1021,12 @@ function updateAvatarPose(dt) {
     bones.lHand.rotation.z = damp(bones.lHand.rotation.z, activePose.lHandZ ?? 0, 12, dt);
   }
 
-  const [fThumb, fIndex, fMiddle, fRing, fLittle] = activePose.fingers;
+  // Semasa BUKA PUASA naik ke atas, jari buka dari genggam (0.85) ke terbuka (0.05)
+  const baseCurl = activePose.breakFastMove ? THREE.MathUtils.lerp(0.85, 0.05, breakFastRise) : null;
+  const [fThumb, fIndex, fMiddle, fRing, fLittle] = baseCurl !== null
+    ? [baseCurl, baseCurl, baseCurl, baseCurl, baseCurl]
+    : activePose.fingers;
+
   applyThumbCurl(bones.rThumbProximal, bones.rThumbDistal, fThumb, dt);
   applyFingerCurl(bones.rIndexProximal, bones.rIndexIntermediate, bones.rIndexDistal, fIndex, dt);
   applyFingerCurl(bones.rMiddleProximal, bones.rMiddleIntermediate, bones.rMiddleDistal, fMiddle, dt);
@@ -1061,6 +1135,12 @@ if (SpeechRecognition) {
       selectSign("BUSUK");
     } else if (transcript.includes("BIBIR")) {
       selectSign("BIBIR");
+    } else if (transcript.includes("BUKA PUASA") || transcript.includes("SUNGKAI") || transcript.includes("BERBUKA")) {
+      selectSign("BUKA PUASA");
+    } else if (transcript.includes("PUASA")) {
+      selectSign("PUASA");
+    } else if (transcript.includes("NIAT") || transcript.includes("BERNIAT")) {
+      selectSign("NIAT");
     } else if (transcript.includes("DADA")) {
       selectSign("DADA");
     } else if (transcript.includes("GIGI")) {
