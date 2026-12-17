@@ -39,7 +39,10 @@ const IDLE_POSE = {
   yellowShake: false,
   greenShake: false,
   fastingSlide: false,
-  breakFastMove: false
+  breakFastMove: false,
+  ifBounce: false,
+  noWave: false,
+  maybeBounce: false
 };
 
 const BASE_POSE = {
@@ -76,7 +79,10 @@ const BASE_POSE = {
   yellowShake: false,
   greenShake: false,
   fastingSlide: false,
-  breakFastMove: false
+  breakFastMove: false,
+  ifBounce: false,
+  noWave: false,
+  maybeBounce: false
 };
 
 const POSES = {
@@ -274,6 +280,68 @@ const POSES = {
     fingers: [0.05, 0.05, 0.85, 0.85, 0.00],
     chestPulse: false
   },
+  "KALAU": {
+    ...BASE_POSE,
+    rUpperX: 0.59,
+    rUpperY: 0.05,
+    rUpperZ: -0.55,
+    rLowerX: 2.40,
+    rLowerY: -2.00,
+    rLowerZ: 0,
+    rHandX: 0.95,
+    rHandY: 0.00,
+    rHandZ: 0.15,
+    lUpperX: 0.59,
+    lUpperY: -0.05,
+    lUpperZ: 0.55,
+    lLowerX: 2.40,
+    lLowerY: 2.00,
+    lLowerZ: 0,
+    lHandX: 0.95,
+    lHandY: 0.00,
+    lHandZ: -0.15,
+    fingers: [0.65, 0.63, 0.15, 0.15, 0.15],
+    lFingers: [0.65, 0.63, 0.15, 0.15, 0.15],
+    ifBounce: true
+  },
+  "TIDAK": {
+    ...BASE_POSE,
+    rUpperX: 0.81,
+    rUpperY: 0.05,
+    rUpperZ: 0.05,
+    rLowerX: 1.55,
+    rLowerY: -1.45,
+    rLowerZ: 0,
+    rHandX: -0.25,
+    rHandY: -0.20,
+    rHandZ: 0.15,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    noWave: true
+  },
+  "MUNGKIN": {
+    ...BASE_POSE,
+    rUpperX: 1.79,
+    rUpperY: 0.05,
+    rUpperZ: -0.35,
+    rLowerX: 1.75,
+    rLowerY: -1.55,
+    rLowerZ: 0,
+    rHandX: -0.10,
+    rHandY: -0.25,
+    rHandZ: 0.10,
+    lUpperX: 1.79,
+    lUpperY: -0.05,
+    lUpperZ: 0.35,
+    lLowerX: 1.75,
+    lLowerY: 1.55,
+    lLowerZ: 0,
+    lHandX: -0.10,
+    lHandY: 0.25,
+    lHandZ: -0.10,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    lFingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    maybeBounce: true
+  },
   "DADA": {
     ...BASE_POSE,
     rUpperX: 1.62,
@@ -456,11 +524,16 @@ const SEARCH_ALIASES = {
   MAK: "IBU",
   WANITA: "PEREMPUAN",
   BAU: "BUSUK",
-  HARI: "HARI INI",
   BERPUASA: "PUASA",
   SUNGKAI: "BUKA PUASA",
   BERBUKA: "BUKA PUASA",
-  BERNIAT: "NIAT"
+  BERNIAT: "NIAT",
+  JIKA: "KALAU",
+  SEKIRANYA: "KALAU",
+  BUKAN: "TIDAK",
+  TAK: "TIDAK",
+  BARANGKALI: "MUNGKIN",
+  MUNGKINKAH: "MUNGKIN"
 };
 
 const SIGN_KEYS = Object.keys(POSES);
@@ -478,22 +551,40 @@ const copyJsonBtn = document.getElementById("copyJsonBtn");
 const statusText = document.getElementById("statusText");
 const voiceBtn = document.getElementById("voiceBtn");
 
-const SLIDER_KEYS = [
-  "rUpperX",
-  "rUpperZ",
-  "elbowBend",
-  "rLowerY",
-  "rHandX",
-  "rHandZ",
-  "palmYaw",
-  "fThumb",
-  "fIndex",
-  "fMiddle",
-  "fRing",
-  "fLittle"
+const RIGHT_SLIDER_DEFS = [
+  { key: "rUpperX", label: "Bahu X (Kanan)", min: -1.5, max: 2.5, step: 0.01 },
+  { key: "rUpperZ", label: "Bahu Z (Kanan)", min: -2.0, max: 2.0, step: 0.01 },
+  { key: "elbowBend", label: "Siku Bend (Kanan)", min: -0.5, max: 2.6, step: 0.01 },
+  { key: "rLowerY", label: "Lengan Bawah Y (Kanan)", min: -2.5, max: 2.5, step: 0.01 },
+  { key: "rHandX", label: "Tapak X (Kanan)", min: -1.6, max: 1.6, step: 0.01 },
+  { key: "rHandZ", label: "Tapak Z (Kanan)", min: -1.6, max: 1.6, step: 0.01 },
+  { key: "palmYaw", label: "Telapak Yaw (Kanan)", min: -2.0, max: 2.0, step: 0.01 },
+  { key: "fThumb", label: "Ibu Jari (Kanan)", min: 0, max: 1, step: 0.01 },
+  { key: "fIndex", label: "Jari Telunjuk (Kanan)", min: 0, max: 1, step: 0.01 },
+  { key: "fMiddle", label: "Jari Tengah (Kanan)", min: 0, max: 1, step: 0.01 },
+  { key: "fRing", label: "Jari Manis (Kanan)", min: 0, max: 1, step: 0.01 },
+  { key: "fLittle", label: "Jari Kelingking (Kanan)", min: 0, max: 1, step: 0.01 }
 ];
 
-const FINGER_SLIDER_INDEX = {
+const LEFT_SLIDER_DEFS = [
+  { key: "lUpperX", label: "Bahu X (Kiri)", min: -1.5, max: 2.5, step: 0.01 },
+  { key: "lUpperZ", label: "Bahu Z (Kiri)", min: -2.0, max: 2.0, step: 0.01 },
+  { key: "lElbowBend", label: "Siku Bend (Kiri)", min: -0.5, max: 2.6, step: 0.01 },
+  { key: "lLowerY", label: "Lengan Bawah Y (Kiri)", min: -2.5, max: 2.5, step: 0.01 },
+  { key: "lHandX", label: "Tapak X (Kiri)", min: -1.6, max: 1.6, step: 0.01 },
+  { key: "lHandZ", label: "Tapak Z (Kiri)", min: -1.6, max: 1.6, step: 0.01 },
+  { key: "lPalmYaw", label: "Telapak Yaw (Kiri)", min: -2.0, max: 2.0, step: 0.01 },
+  { key: "lfThumb", label: "Ibu Jari (Kiri)", min: 0, max: 1, step: 0.01 },
+  { key: "lfIndex", label: "Jari Telunjuk (Kiri)", min: 0, max: 1, step: 0.01 },
+  { key: "lfMiddle", label: "Jari Tengah (Kiri)", min: 0, max: 1, step: 0.01 },
+  { key: "lfRing", label: "Jari Manis (Kiri)", min: 0, max: 1, step: 0.01 },
+  { key: "lfLittle", label: "Jari Kelingking (Kiri)", min: 0, max: 1, step: 0.01 }
+];
+
+const ALL_SLIDER_DEFS = [...RIGHT_SLIDER_DEFS, ...LEFT_SLIDER_DEFS];
+const SLIDER_KEYS = ALL_SLIDER_DEFS.map((d) => d.key);
+
+const RIGHT_FINGER_INDEX = {
   fThumb: 0,
   fIndex: 1,
   fMiddle: 2,
@@ -501,8 +592,98 @@ const FINGER_SLIDER_INDEX = {
   fLittle: 4
 };
 
+const LEFT_FINGER_INDEX = {
+  lfThumb: 0,
+  lfIndex: 1,
+  lfMiddle: 2,
+  lfRing: 3,
+  lfLittle: 4
+};
+
 const sliders = {};
 const valueLabels = {};
+
+function ensureDualHandAdjustUI() {
+  if (!adjustPanel) return;
+
+  const hasLeftControls = LEFT_SLIDER_DEFS.every((d) => Boolean(document.getElementById(`s_${d.key}`)));
+  if (hasLeftControls) return;
+
+  const existingCustom = adjustPanel.querySelector('[data-dual-hand-tuner="true"]');
+  if (existingCustom) existingCustom.remove();
+
+  const wrapper = document.createElement("div");
+  wrapper.setAttribute("data-dual-hand-tuner", "true");
+  wrapper.style.marginTop = "12px";
+  wrapper.style.paddingTop = "10px";
+  wrapper.style.borderTop = "1px solid rgba(148, 163, 184, 0.25)";
+
+  const buildGroup = (title, defs) => {
+    const section = document.createElement("div");
+    section.style.marginBottom = "12px";
+
+    const heading = document.createElement("div");
+    heading.textContent = title;
+    heading.style.fontWeight = "700";
+    heading.style.fontSize = "0.85rem";
+    heading.style.marginBottom = "8px";
+    heading.style.color = "#f8fafc";
+    section.appendChild(heading);
+
+    defs.forEach((def) => {
+      if (document.getElementById(`s_${def.key}`)) return;
+
+      const row = document.createElement("div");
+      row.style.display = "grid";
+      row.style.gridTemplateColumns = "1fr auto";
+      row.style.alignItems = "center";
+      row.style.gap = "6px";
+      row.style.marginBottom = "8px";
+
+      const label = document.createElement("label");
+      label.htmlFor = `s_${def.key}`;
+      label.textContent = def.label;
+      label.style.fontSize = "0.78rem";
+      label.style.color = "#cbd5e1";
+
+      const valSpan = document.createElement("span");
+      valSpan.id = `v_${def.key}`;
+      valSpan.textContent = "0.00";
+      valSpan.style.fontSize = "0.78rem";
+      valSpan.style.fontVariantNumeric = "tabular-nums";
+      valSpan.style.color = "#f8fafc";
+
+      const input = document.createElement("input");
+      input.type = "range";
+      input.id = `s_${def.key}`;
+      input.min = String(def.min);
+      input.max = String(def.max);
+      input.step = String(def.step);
+      input.value = "0.00";
+      input.style.gridColumn = "1 / -1";
+      input.style.width = "100%";
+
+      row.appendChild(label);
+      row.appendChild(valSpan);
+      row.appendChild(input);
+      section.appendChild(row);
+    });
+
+    return section;
+  };
+
+  wrapper.appendChild(buildGroup("Tala Sudut (Tangan Kanan)", RIGHT_SLIDER_DEFS));
+  wrapper.appendChild(buildGroup("Tala Sudut (Tangan Kiri)", LEFT_SLIDER_DEFS));
+
+  const actionRow = adjustPanel.querySelector(".adjust-actions, .panel-actions, .btn-row");
+  if (actionRow && actionRow.parentElement === adjustPanel) {
+    adjustPanel.insertBefore(wrapper, actionRow);
+  } else {
+    adjustPanel.appendChild(wrapper);
+  }
+}
+
+ensureDualHandAdjustUI();
 
 SLIDER_KEYS.forEach((k) => {
   sliders[k] = document.getElementById(`s_${k}`);
@@ -535,13 +716,11 @@ function applyCameraFit(vrm = currentVrm) {
     if (!box.isEmpty()) {
       const modelHeight = Math.max(0.5, box.max.y - box.min.y);
 
-      // Atas kepala selamat (1.035) dan potongan bawah sekitar peha (0.49)
       const topY = box.min.y + modelHeight * 1.035;
       const bottomY = box.min.y + modelHeight * 0.49;
       const spanHeight = Math.max(0.5, topY - bottomY);
       const midY = (topY + bottomY) * 0.5;
 
-      // Ruang lebar untuk siku & tangan ketika isyarat aktif supaya tidak terpotong di tepi
       const signReachWidth = modelHeight * 0.88;
 
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
@@ -605,9 +784,13 @@ function setStatus(msg) {
 }
 
 function getSliderValue(pose, key) {
-  if (key in FINGER_SLIDER_INDEX) {
-    const idx = FINGER_SLIDER_INDEX[key];
+  if (key in RIGHT_FINGER_INDEX) {
+    const idx = RIGHT_FINGER_INDEX[key];
     return Number(pose.fingers?.[idx] ?? 0.3);
+  }
+  if (key in LEFT_FINGER_INDEX) {
+    const idx = LEFT_FINGER_INDEX[key];
+    return Number(pose.lFingers?.[idx] ?? 0.3);
   }
   if (key === "elbowBend") {
     return Number(pose.rLowerX ?? 0);
@@ -615,22 +798,40 @@ function getSliderValue(pose, key) {
   if (key === "palmYaw") {
     return Number(pose.rHandY ?? 0);
   }
+  if (key === "lElbowBend") {
+    return Number(pose.lLowerX ?? 0.25);
+  }
+  if (key === "lPalmYaw") {
+    return Number(pose.lHandY ?? 0);
+  }
   return Number(pose[key] ?? 0);
 }
 
 function setPoseFromSlider(key, num) {
-  if (key in FINGER_SLIDER_INDEX) {
-    const idx = FINGER_SLIDER_INDEX[key];
+  if (key in RIGHT_FINGER_INDEX) {
+    const idx = RIGHT_FINGER_INDEX[key];
     if (!Array.isArray(activePose.fingers)) {
       activePose.fingers = [0.3, 0.3, 0.3, 0.3, 0.3];
     }
     activePose.fingers[idx] = num;
     return;
   }
+  if (key in LEFT_FINGER_INDEX) {
+    const idx = LEFT_FINGER_INDEX[key];
+    if (!Array.isArray(activePose.lFingers)) {
+      activePose.lFingers = [0.3, 0.3, 0.3, 0.3, 0.3];
+    }
+    activePose.lFingers[idx] = num;
+    return;
+  }
   if (key === "elbowBend") {
     activePose.rLowerX = num;
   } else if (key === "palmYaw") {
     activePose.rHandY = num;
+  } else if (key === "lElbowBend") {
+    activePose.lLowerX = num;
+  } else if (key === "lPalmYaw") {
+    activePose.lHandY = num;
   } else {
     activePose[key] = num;
   }
@@ -804,9 +1005,11 @@ SLIDER_KEYS.forEach((k) => {
 });
 
 toggleAdjustBtn.addEventListener("click", () => {
+  ensureDualHandAdjustUI();
   adjustPanel.classList.toggle("hidden");
   if (!adjustPanel.classList.contains("hidden")) {
     clearIdleTimer();
+    syncSlidersFromPose(activePose);
   } else if (activeSign !== "TIADA") {
     scheduleIdleReturn();
   }
@@ -946,24 +1149,33 @@ function updateAvatarPose(dt) {
   const greenShakeYaw = activePose.greenShake ? Math.sin(elapsed * 10.5) * 0.18 : 0;
   const greenShakeRoll = activePose.greenShake ? Math.sin(elapsed * 10.5) * 0.10 : 0;
 
-  // PUASA: gerak Bahu Z (rUpperZ) ke arah belakang/sisi (0 -> 1 -> 0)
   const fastingPull = activePose.fastingSlide ? (Math.sin(elapsed * 3.2) + 1) * 0.5 : 0;
   const fastingUpperZ = activePose.fastingSlide ? fastingPull * 0.65 : 0;
 
-  // BUKA PUASA: dari bawah menggenggam (0) naik ke atas (1) dengan jari terbuka
   const breakFastRise = activePose.breakFastMove ? (Math.sin(elapsed * 2.6) + 1) * 0.5 : 0;
   const breakFastUpperX = activePose.breakFastMove ? THREE.MathUtils.lerp(0.85, 0, breakFastRise) : 0;
 
+  const ifUpDownOffset = activePose.ifBounce ? Math.sin(elapsed * 4.5) * 0.35 : 0;
+
+  const noSideWave = activePose.noWave ? Math.sin(elapsed * 6.0) : 0;
+  const noUpperZOffset = activePose.noWave ? noSideWave * 0.11 : 0;
+  const noLowerYOffset = activePose.noWave ? noSideWave * 0.10 : 0;
+
+  const maybeRightWave = activePose.maybeBounce ? Math.sin(elapsed * 5.2) : 0;
+  const maybeLeftWave = activePose.maybeBounce ? Math.sin(elapsed * 5.2 + Math.PI) : 0;
+  const maybeRightLowerX = activePose.maybeBounce ? maybeRightWave * 0.22 : 0;
+  const maybeLeftLowerX = activePose.maybeBounce ? maybeLeftWave * 0.22 : 0;
+
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + ifUpDownOffset,
     10,
     dt
   );
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + noUpperZOffset,
     10,
     dt
   );
@@ -971,11 +1183,16 @@ function updateAvatarPose(dt) {
   if (bones.rLowerArm) {
     bones.rLowerArm.rotation.x = damp(
       bones.rLowerArm.rotation.x,
-      (activePose.rLowerX ?? 0) + pulseOffset * 1.1,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + maybeRightLowerX,
       10,
       dt
     );
-    bones.rLowerArm.rotation.y = damp(bones.rLowerArm.rotation.y, activePose.rLowerY ?? 0, 10, dt);
+    bones.rLowerArm.rotation.y = damp(
+      bones.rLowerArm.rotation.y,
+      (activePose.rLowerY ?? 0) + noLowerYOffset,
+      10,
+      dt
+    );
     bones.rLowerArm.rotation.z = damp(bones.rLowerArm.rotation.z, activePose.rLowerZ ?? 0, 10, dt);
   }
 
@@ -1003,7 +1220,7 @@ function updateAvatarPose(dt) {
   if (bones.lUpperArm) {
     bones.lUpperArm.rotation.x = damp(
       bones.lUpperArm.rotation.x,
-      (activePose.lUpperX ?? 0.05) + todayDownOffset,
+      (activePose.lUpperX ?? 0.05) + todayDownOffset + ifUpDownOffset,
       10,
       dt
     );
@@ -1011,7 +1228,12 @@ function updateAvatarPose(dt) {
     bones.lUpperArm.rotation.z = damp(bones.lUpperArm.rotation.z, activePose.lUpperZ ?? -1.32, 10, dt);
   }
   if (bones.lLowerArm) {
-    bones.lLowerArm.rotation.x = damp(bones.lLowerArm.rotation.x, activePose.lLowerX ?? 0.25, 10, dt);
+    bones.lLowerArm.rotation.x = damp(
+      bones.lLowerArm.rotation.x,
+      (activePose.lLowerX ?? 0.25) + maybeLeftLowerX,
+      10,
+      dt
+    );
     bones.lLowerArm.rotation.y = damp(bones.lLowerArm.rotation.y, activePose.lLowerY ?? 0, 10, dt);
     bones.lLowerArm.rotation.z = damp(bones.lLowerArm.rotation.z, activePose.lLowerZ ?? 0, 10, dt);
   }
@@ -1021,7 +1243,6 @@ function updateAvatarPose(dt) {
     bones.lHand.rotation.z = damp(bones.lHand.rotation.z, activePose.lHandZ ?? 0, 12, dt);
   }
 
-  // Semasa BUKA PUASA naik ke atas, jari buka dari genggam (0.85) ke terbuka (0.05)
   const baseCurl = activePose.breakFastMove ? THREE.MathUtils.lerp(0.85, 0.05, breakFastRise) : null;
   const [fThumb, fIndex, fMiddle, fRing, fLittle] = baseCurl !== null
     ? [baseCurl, baseCurl, baseCurl, baseCurl, baseCurl]
@@ -1141,13 +1362,19 @@ if (SpeechRecognition) {
       selectSign("PUASA");
     } else if (transcript.includes("NIAT") || transcript.includes("BERNIAT")) {
       selectSign("NIAT");
+    } else if (transcript.includes("KALAU") || transcript.includes("JIKA") || transcript.includes("SEKIRANYA")) {
+      selectSign("KALAU");
+    } else if (transcript.includes("TIDAK") || transcript.includes("BUKAN") || transcript.includes("TAK")) {
+      selectSign("TIDAK");
+    } else if (transcript.includes("MUNGKIN") || transcript.includes("BARANGKALI") || transcript.includes("MUNGKINKAH")) {
+      selectSign("MUNGKIN");
     } else if (transcript.includes("DADA")) {
       selectSign("DADA");
     } else if (transcript.includes("GIGI")) {
       selectSign("GIGI");
     } else if (transcript.includes("HIDUNG")) {
       selectSign("HIDUNG");
-    } else if (transcript.includes("HARI INI") || transcript.includes("HARI")) {
+    } else if (transcript.includes("HARI INI")) {
       selectSign("HARI INI");
     } else if (transcript.includes("BIRU")) {
       selectSign("BIRU");
@@ -1210,3 +1437,6 @@ function animate() {
 }
 
 animate();
+```[cite: 10, 12, 13]
+
+Ada isyarat lain yang anda mahu teruskan selepas ini?
