@@ -1435,8 +1435,3 @@ function animate() {
   updateAvatarPose(dt);
   renderer.render(scene, camera);
 }
-
-animate();
-```[cite: 10, 12, 13]
-
-Ada isyarat lain yang anda mahu teruskan selepas ini?
