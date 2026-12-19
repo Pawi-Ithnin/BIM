@@ -42,7 +42,10 @@ const IDLE_POSE = {
   breakFastMove: false,
   ifBounce: false,
   noWave: false,
-  maybeBounce: false
+  maybeBounce: false,
+  moreLift: false,
+  openSweep: false,
+  holidayWave: false
 };
 
 const BASE_POSE = {
@@ -82,7 +85,10 @@ const BASE_POSE = {
   breakFastMove: false,
   ifBounce: false,
   noWave: false,
-  maybeBounce: false
+  maybeBounce: false,
+  moreLift: false,
+  openSweep: false,
+  holidayWave: false
 };
 
 const POSES = {
@@ -266,6 +272,54 @@ const POSES = {
     mouthOpen: true,
     breakFastMove: true
   },
+  "BUKA": {
+    ...BASE_POSE,
+    rUpperX: 1.80,
+    rUpperY: 0.05,
+    rUpperZ: -0.85,
+    rLowerX: 1.37,
+    rLowerY: -1.27,
+    rLowerZ: 0,
+    rHandX: 1.20,
+    rHandY: -0.20,
+    rHandZ: 0.16,
+    lUpperX: 1.80,
+    lUpperY: -0.05,
+    lUpperZ: 0.85,
+    lLowerX: 1.37,
+    lLowerY: 1.27,
+    lLowerZ: 0,
+    lHandX: 1.20,
+    lHandY: 0.20,
+    lHandZ: -0.16,
+    fingers: [0.05, 0.00, 0.00, 0.00, 0.00],
+    lFingers: [0.05, 0.00, 0.00, 0.00, 0.00],
+    openSweep: true
+  },
+  "CUTI": {
+    ...BASE_POSE,
+    rUpperX: 0.89,
+    rUpperY: 0.05,
+    rUpperZ: -0.29,
+    rLowerX: 2.40,
+    rLowerY: -1.90,
+    rLowerZ: 0,
+    rHandX: 1.20,
+    rHandY: 1.40,
+    rHandZ: 0.10,
+    lUpperX: 0.89,
+    lUpperY: -0.05,
+    lUpperZ: 0.29,
+    lLowerX: 2.40,
+    lLowerY: 1.90,
+    lLowerZ: 0,
+    lHandX: 1.20,
+    lHandY: -1.40,
+    lHandZ: -0.10,
+    fingers: [0.42, 0.40, 0.48, 0.50, 0.41],
+    lFingers: [0.42, 0.40, 0.48, 0.50, 0.41],
+    holidayWave: true
+  },
   "NIAT": {
     ...BASE_POSE,
     rUpperX: 1.23,
@@ -341,6 +395,30 @@ const POSES = {
     fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
     lFingers: [0.05, 0.05, 0.05, 0.05, 0.05],
     maybeBounce: true
+  },
+  "LEBIH": {
+    ...BASE_POSE,
+    rUpperX: 1.15,
+    rUpperY: 0.05,
+    rUpperZ: -0.32,
+    rLowerX: 1.85,
+    rLowerY: -1.55,
+    rLowerZ: 0,
+    rHandX: -1.25,
+    rHandY: -0.15,
+    rHandZ: 0.10,
+    lUpperX: 0.92,
+    lUpperY: -0.10,
+    lUpperZ: -0.45,
+    lLowerX: 1.90,
+    lLowerY: 1.65,
+    lLowerZ: 0,
+    lHandX: -1.20,
+    lHandY: 0.20,
+    lHandZ: 0.00,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    lFingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    moreLift: true
   },
   "DADA": {
     ...BASE_POSE,
@@ -527,13 +605,21 @@ const SEARCH_ALIASES = {
   BERPUASA: "PUASA",
   SUNGKAI: "BUKA PUASA",
   BERBUKA: "BUKA PUASA",
+  TERBUKA: "BUKA",
+  BUKAK: "BUKA",
+  BERCUTI: "CUTI",
+  REHAT: "CUTI",
+  OFF: "CUTI",
   BERNIAT: "NIAT",
   JIKA: "KALAU",
   SEKIRANYA: "KALAU",
   BUKAN: "TIDAK",
   TAK: "TIDAK",
   BARANGKALI: "MUNGKIN",
-  MUNGKINKAH: "MUNGKIN"
+  MUNGKINKAH: "MUNGKIN",
+  BERTAMBAH: "LEBIH",
+  TAMBAH: "LEBIH",
+  LAGI: "LEBIH"
 };
 
 const SIGN_KEYS = Object.keys(POSES);
@@ -1166,16 +1252,28 @@ function updateAvatarPose(dt) {
   const maybeRightLowerX = activePose.maybeBounce ? maybeRightWave * 0.22 : 0;
   const maybeLeftLowerX = activePose.maybeBounce ? maybeLeftWave * 0.22 : 0;
 
+  // LEBIH: tangan kanan (di atas tangan kiri yang melintang) bergerak naik ke atas
+  const moreProg = activePose.moreLift ? (Math.sin(elapsed * 3.8) + 1) * 0.5 : 0;
+  const moreUpperXOffset = activePose.moreLift ? THREE.MathUtils.lerp(0.24, -0.34, moreProg) : 0;
+  const moreLowerXOffset = activePose.moreLift ? THREE.MathUtils.lerp(0.16, -0.22, moreProg) : 0;
+
+  // BUKA: kedua-dua tangan berayun buka-tutup (Bahu Z -1.05 <-> -0.64)
+  const openProg = activePose.openSweep ? (Math.sin(elapsed * 3.4) + 1) * 0.5 : 0;
+  const openUpperZDelta = activePose.openSweep ? THREE.MathUtils.lerp(-0.20, 0.21, openProg) : 0;
+
+  // CUTI: ayunan lembut kedua-dua belah tangan
+  const holidayWave = activePose.holidayWave ? Math.sin(elapsed * 3.8) * 0.08 : 0;
+
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + ifUpDownOffset,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + ifUpDownOffset + moreUpperXOffset,
     10,
     dt
   );
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ + noUpperZOffset,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + noUpperZOffset + openUpperZDelta + holidayWave,
     10,
     dt
   );
@@ -1183,7 +1281,7 @@ function updateAvatarPose(dt) {
   if (bones.rLowerArm) {
     bones.rLowerArm.rotation.x = damp(
       bones.rLowerArm.rotation.x,
-      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + maybeRightLowerX,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + maybeRightLowerX + moreLowerXOffset,
       10,
       dt
     );
@@ -1225,7 +1323,12 @@ function updateAvatarPose(dt) {
       dt
     );
     bones.lUpperArm.rotation.y = damp(bones.lUpperArm.rotation.y, activePose.lUpperY ?? 0, 10, dt);
-    bones.lUpperArm.rotation.z = damp(bones.lUpperArm.rotation.z, activePose.lUpperZ ?? -1.32, 10, dt);
+    bones.lUpperArm.rotation.z = damp(
+      bones.lUpperArm.rotation.z,
+      (activePose.lUpperZ ?? -1.32) - openUpperZDelta - holidayWave,
+      10,
+      dt
+    );
   }
   if (bones.lLowerArm) {
     bones.lLowerArm.rotation.x = damp(
@@ -1358,6 +1461,10 @@ if (SpeechRecognition) {
       selectSign("BIBIR");
     } else if (transcript.includes("BUKA PUASA") || transcript.includes("SUNGKAI") || transcript.includes("BERBUKA")) {
       selectSign("BUKA PUASA");
+    } else if (transcript.includes("BUKA") || transcript.includes("TERBUKA")) {
+      selectSign("BUKA");
+    } else if (transcript.includes("CUTI") || transcript.includes("BERCUTI") || transcript.includes("REHAT")) {
+      selectSign("CUTI");
     } else if (transcript.includes("PUASA")) {
       selectSign("PUASA");
     } else if (transcript.includes("NIAT") || transcript.includes("BERNIAT")) {
@@ -1368,6 +1475,8 @@ if (SpeechRecognition) {
       selectSign("TIDAK");
     } else if (transcript.includes("MUNGKIN") || transcript.includes("BARANGKALI") || transcript.includes("MUNGKINKAH")) {
       selectSign("MUNGKIN");
+    } else if (transcript.includes("LEBIH") || transcript.includes("BERTAMBAH") || transcript.includes("TAMBAH") || transcript.includes("LAGI")) {
+      selectSign("LEBIH");
     } else if (transcript.includes("DADA")) {
       selectSign("DADA");
     } else if (transcript.includes("GIGI")) {
