@@ -49,7 +49,8 @@ const IDLE_POSE = {
   openSweep: false,
   holidayWave: false,
   mustPress: false,
-  timeWatchTap: false
+  timeWatchTap: false,
+  voiceArc: false
 };
 
 const BASE_POSE = {
@@ -94,7 +95,8 @@ const BASE_POSE = {
   openSweep: false,
   holidayWave: false,
   mustPress: false,
-  timeWatchTap: false
+  timeWatchTap: false,
+  voiceArc: false
 };
 
 const POSES = {
@@ -251,16 +253,16 @@ const POSES = {
   },
   "PUASA": {
     ...BASE_POSE,
-    rUpperX: 0.71,
+    rUpperX: 0.92,
     rUpperY: 0.05,
-    rUpperZ: -0.85,
-    rLowerX: 2.32,
+    rUpperZ: -0.88,
+    rLowerX: 2.36,
     rLowerY: -1.95,
     rLowerZ: 0,
-    rHandX: 1.20,
-    rHandY: 0.78,
-    rHandZ: 0.38,
-    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    rHandX: 1.05,
+    rHandY: 0.72,
+    rHandZ: 0.36,
+    fingers: [0.85, 0.00, 0.88, 0.88, 0.88],
     fastingSlide: true
   },
   "BUKA PUASA": {
@@ -342,27 +344,41 @@ const POSES = {
   },
   "WAKTU": {
     ...BASE_POSE,
-    rUpperX: 0.95,
-    rUpperY: 0.10,
-    rUpperZ: -0.58,
+    rUpperX: 1.60,
+    rUpperY: 0.05,
+    rUpperZ: -1.07,
     rLowerX: 1.85,
     rLowerY: -1.45,
     rLowerZ: 0,
-    rHandX: 0.35,
+    rHandX: 3.14,
     rHandY: -0.45,
     rHandZ: 0.15,
-    lUpperX: 0.88,
-    lUpperY: -0.10,
-    lUpperZ: 0.62,
-    lLowerX: 1.52,
+    lUpperX: 2.06,
+    lUpperY: -0.05,
+    lUpperZ: 1.19,
+    lLowerX: 1.56,
     lLowerY: 1.25,
     lLowerZ: 0,
-    lHandX: 0.25,
-    lHandY: 0.35,
-    lHandZ: -0.10,
-    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    lHandX: 3.14,
+    lHandY: -0.11,
+    lHandZ: 0.06,
+    fingers: [1.00, 0.00, 1.00, 1.00, 1.00],
     lFingers: [0.85, 0.85, 0.85, 0.85, 0.85],
     timeWatchTap: true
+  },
+  "SUARA": {
+    ...BASE_POSE,
+    rUpperX: 0.99,
+    rUpperY: 0.05,
+    rUpperZ: -0.53,
+    rLowerX: 2.25,
+    rLowerY: -1.64,
+    rLowerZ: 0,
+    rHandX: 0.32,
+    rHandY: -0.35,
+    rHandZ: 0.18,
+    fingers: [1.00, 0.00, 0.00, 1.00, 1.00],
+    voiceArc: true
   },
   "NIAT": {
     ...BASE_POSE,
@@ -660,6 +676,10 @@ const SEARCH_ALIASES = {
   MASA: "WAKTU",
   JAM: "WAKTU",
   TEMPOH: "WAKTU",
+  BUNYI: "SUARA",
+  CAKAP: "SUARA",
+  SEBUT: "SUARA",
+  KATA: "SUARA",
   BERNIAT: "NIAT",
   JIKA: "KALAU",
   SEKIRANYA: "KALAU",
@@ -1334,10 +1354,14 @@ function updateAvatarPose(dt) {
   const mustUpperXOffset = activePose.mustPress ? THREE.MathUtils.lerp(-0.95, 0.0, mustProg) : 0;
   const mustLowerXOffset = activePose.mustPress ? THREE.MathUtils.lerp(-0.18, 0.0, mustProg) : 0;
 
-  // WAKTU: ketukan/tudingan lembut ke arah pergelangan tangan kiri (jam)
   const timeTapProg = activePose.timeWatchTap ? (Math.sin(elapsed * 6.8) + 1) * 0.5 : 0;
   const timeHandXOffset = activePose.timeWatchTap ? THREE.MathUtils.lerp(-0.12, 0.14, timeTapProg) : 0;
   const timeLowerXOffset = activePose.timeWatchTap ? THREE.MathUtils.lerp(-0.08, 0.08, timeTapProg) : 0;
+
+  const voiceProg = activePose.voiceArc ? (Math.sin(elapsed * 3.6) + 1) * 0.5 : 0;
+  const voiceUpperZOffset = activePose.voiceArc ? THREE.MathUtils.lerp(0.18, -0.22, voiceProg) : 0;
+  const voiceLowerXOffset = activePose.voiceArc ? THREE.MathUtils.lerp(0.14, -0.28, voiceProg) : 0;
+  const voiceHandYOffset = activePose.voiceArc ? THREE.MathUtils.lerp(0.16, -0.18, voiceProg) : 0;
 
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
@@ -1348,7 +1372,7 @@ function updateAvatarPose(dt) {
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ + noUpperZOffset + openUpperZDelta + holidayWave,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset,
     10,
     dt
   );
@@ -1356,7 +1380,7 @@ function updateAvatarPose(dt) {
   if (bones.rLowerArm) {
     bones.rLowerArm.rotation.x = damp(
       bones.rLowerArm.rotation.x,
-      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
       10,
       dt
     );
@@ -1378,7 +1402,7 @@ function updateAvatarPose(dt) {
     );
     bones.rHand.rotation.y = damp(
       bones.rHand.rotation.y,
-      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + blueShakeYaw + greenShakeYaw,
+      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset,
       12,
       dt
     );
@@ -1544,6 +1568,8 @@ if (SpeechRecognition) {
       selectSign("WAJIB");
     } else if (transcript.includes("WAKTU") || transcript.includes("MASA") || transcript.includes("JAM") || transcript.includes("TEMPOH")) {
       selectSign("WAKTU");
+    } else if (transcript.includes("SUARA") || transcript.includes("BUNYI") || transcript.includes("CAKAP") || transcript.includes("SEBUT") || transcript.includes("KATA")) {
+      selectSign("SUARA");
     } else if (transcript.includes("PUASA")) {
       selectSign("PUASA");
     } else if (transcript.includes("NIAT") || transcript.includes("BERNIAT")) {
