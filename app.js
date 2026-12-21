@@ -4,6 +4,8 @@ import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 
 const VRM_URL = "./pawi.vrm";
 const IDLE_DELAY_MS = 2800;
+const RAD_360_MIN = -3.14;
+const RAD_360_MAX = 3.14;
 
 const IDLE_POSE = {
   rUpperX: 0.05,
@@ -45,7 +47,9 @@ const IDLE_POSE = {
   maybeBounce: false,
   moreLift: false,
   openSweep: false,
-  holidayWave: false
+  holidayWave: false,
+  mustPress: false,
+  timeWatchTap: false
 };
 
 const BASE_POSE = {
@@ -88,7 +92,9 @@ const BASE_POSE = {
   maybeBounce: false,
   moreLift: false,
   openSweep: false,
-  holidayWave: false
+  holidayWave: false,
+  mustPress: false,
+  timeWatchTap: false
 };
 
 const POSES = {
@@ -319,6 +325,44 @@ const POSES = {
     fingers: [0.42, 0.40, 0.48, 0.50, 0.41],
     lFingers: [0.42, 0.40, 0.48, 0.50, 0.41],
     holidayWave: true
+  },
+  "WAJIB": {
+    ...BASE_POSE,
+    rUpperX: 0.61,
+    rUpperY: 0.05,
+    rUpperZ: 0.00,
+    rLowerX: 3.08,
+    rLowerY: -2.28,
+    rLowerZ: 0,
+    rHandX: 3.14,
+    rHandY: -0.27,
+    rHandZ: 0.18,
+    fingers: [1.00, 0.35, 0.40, 0.48, 0.50],
+    mustPress: true
+  },
+  "WAKTU": {
+    ...BASE_POSE,
+    rUpperX: 0.95,
+    rUpperY: 0.10,
+    rUpperZ: -0.58,
+    rLowerX: 1.85,
+    rLowerY: -1.45,
+    rLowerZ: 0,
+    rHandX: 0.35,
+    rHandY: -0.45,
+    rHandZ: 0.15,
+    lUpperX: 0.88,
+    lUpperY: -0.10,
+    lUpperZ: 0.62,
+    lLowerX: 1.52,
+    lLowerY: 1.25,
+    lLowerZ: 0,
+    lHandX: 0.25,
+    lHandY: 0.35,
+    lHandZ: -0.10,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    lFingers: [0.85, 0.85, 0.85, 0.85, 0.85],
+    timeWatchTap: true
   },
   "NIAT": {
     ...BASE_POSE,
@@ -610,6 +654,12 @@ const SEARCH_ALIASES = {
   BERCUTI: "CUTI",
   REHAT: "CUTI",
   OFF: "CUTI",
+  FARDHU: "WAJIB",
+  MESTI: "WAJIB",
+  PERLU: "WAJIB",
+  MASA: "WAKTU",
+  JAM: "WAKTU",
+  TEMPOH: "WAKTU",
   BERNIAT: "NIAT",
   JIKA: "KALAU",
   SEKIRANYA: "KALAU",
@@ -638,13 +688,13 @@ const statusText = document.getElementById("statusText");
 const voiceBtn = document.getElementById("voiceBtn");
 
 const RIGHT_SLIDER_DEFS = [
-  { key: "rUpperX", label: "Bahu X (Kanan)", min: -1.5, max: 2.5, step: 0.01 },
-  { key: "rUpperZ", label: "Bahu Z (Kanan)", min: -2.0, max: 2.0, step: 0.01 },
-  { key: "elbowBend", label: "Siku Bend (Kanan)", min: -0.5, max: 2.6, step: 0.01 },
-  { key: "rLowerY", label: "Lengan Bawah Y (Kanan)", min: -2.5, max: 2.5, step: 0.01 },
-  { key: "rHandX", label: "Tapak X (Kanan)", min: -1.6, max: 1.6, step: 0.01 },
-  { key: "rHandZ", label: "Tapak Z (Kanan)", min: -1.6, max: 1.6, step: 0.01 },
-  { key: "palmYaw", label: "Telapak Yaw (Kanan)", min: -2.0, max: 2.0, step: 0.01 },
+  { key: "rUpperX", label: "Bahu X (Kanan)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "rUpperZ", label: "Bahu Z (Kanan)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "elbowBend", label: "Siku Bend (Kanan)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "rLowerY", label: "Lengan Bawah Y (Kanan)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "rHandX", label: "Tapak X 360° (Kanan)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "rHandZ", label: "Tapak Z 360° (Kanan)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "palmYaw", label: "Telapak Yaw 360° (Kanan)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
   { key: "fThumb", label: "Ibu Jari (Kanan)", min: 0, max: 1, step: 0.01 },
   { key: "fIndex", label: "Jari Telunjuk (Kanan)", min: 0, max: 1, step: 0.01 },
   { key: "fMiddle", label: "Jari Tengah (Kanan)", min: 0, max: 1, step: 0.01 },
@@ -653,13 +703,13 @@ const RIGHT_SLIDER_DEFS = [
 ];
 
 const LEFT_SLIDER_DEFS = [
-  { key: "lUpperX", label: "Bahu X (Kiri)", min: -1.5, max: 2.5, step: 0.01 },
-  { key: "lUpperZ", label: "Bahu Z (Kiri)", min: -2.0, max: 2.0, step: 0.01 },
-  { key: "lElbowBend", label: "Siku Bend (Kiri)", min: -0.5, max: 2.6, step: 0.01 },
-  { key: "lLowerY", label: "Lengan Bawah Y (Kiri)", min: -2.5, max: 2.5, step: 0.01 },
-  { key: "lHandX", label: "Tapak X (Kiri)", min: -1.6, max: 1.6, step: 0.01 },
-  { key: "lHandZ", label: "Tapak Z (Kiri)", min: -1.6, max: 1.6, step: 0.01 },
-  { key: "lPalmYaw", label: "Telapak Yaw (Kiri)", min: -2.0, max: 2.0, step: 0.01 },
+  { key: "lUpperX", label: "Bahu X (Kiri)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "lUpperZ", label: "Bahu Z (Kiri)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "lElbowBend", label: "Siku Bend (Kiri)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "lLowerY", label: "Lengan Bawah Y (Kiri)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "lHandX", label: "Tapak X 360° (Kiri)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "lHandZ", label: "Tapak Z 360° (Kiri)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
+  { key: "lPalmYaw", label: "Telapak Yaw 360° (Kiri)", min: RAD_360_MIN, max: RAD_360_MAX, step: 0.01 },
   { key: "lfThumb", label: "Ibu Jari (Kiri)", min: 0, max: 1, step: 0.01 },
   { key: "lfIndex", label: "Jari Telunjuk (Kiri)", min: 0, max: 1, step: 0.01 },
   { key: "lfMiddle", label: "Jari Tengah (Kiri)", min: 0, max: 1, step: 0.01 },
@@ -669,6 +719,7 @@ const LEFT_SLIDER_DEFS = [
 
 const ALL_SLIDER_DEFS = [...RIGHT_SLIDER_DEFS, ...LEFT_SLIDER_DEFS];
 const SLIDER_KEYS = ALL_SLIDER_DEFS.map((d) => d.key);
+const SLIDER_DEF_MAP = Object.fromEntries(ALL_SLIDER_DEFS.map((d) => [d.key, d]));
 
 const RIGHT_FINGER_INDEX = {
   fThumb: 0,
@@ -689,11 +740,24 @@ const LEFT_FINGER_INDEX = {
 const sliders = {};
 const valueLabels = {};
 
+function syncSliderBounds() {
+  ALL_SLIDER_DEFS.forEach((def) => {
+    const el = document.getElementById(`s_${def.key}`);
+    if (!el) return;
+    el.min = String(def.min);
+    el.max = String(def.max);
+    el.step = String(def.step);
+  });
+}
+
 function ensureDualHandAdjustUI() {
   if (!adjustPanel) return;
 
   const hasLeftControls = LEFT_SLIDER_DEFS.every((d) => Boolean(document.getElementById(`s_${d.key}`)));
-  if (hasLeftControls) return;
+  if (hasLeftControls) {
+    syncSliderBounds();
+    return;
+  }
 
   const existingCustom = adjustPanel.querySelector('[data-dual-hand-tuner="true"]');
   if (existingCustom) existingCustom.remove();
@@ -767,6 +831,8 @@ function ensureDualHandAdjustUI() {
   } else {
     adjustPanel.appendChild(wrapper);
   }
+
+  syncSliderBounds();
 }
 
 ensureDualHandAdjustUI();
@@ -924,9 +990,12 @@ function setPoseFromSlider(key, num) {
 }
 
 function syncSlidersFromPose(pose) {
+  syncSliderBounds();
   SLIDER_KEYS.forEach((k) => {
+    const def = SLIDER_DEF_MAP[k];
     const val = getSliderValue(pose, k);
-    if (sliders[k]) sliders[k].value = val.toFixed(2);
+    const clamped = def ? THREE.MathUtils.clamp(val, def.min, def.max) : val;
+    if (sliders[k]) sliders[k].value = clamped.toFixed(2);
     if (valueLabels[k]) valueLabels[k].textContent = val.toFixed(2);
   });
 }
@@ -1252,21 +1321,27 @@ function updateAvatarPose(dt) {
   const maybeRightLowerX = activePose.maybeBounce ? maybeRightWave * 0.22 : 0;
   const maybeLeftLowerX = activePose.maybeBounce ? maybeLeftWave * 0.22 : 0;
 
-  // LEBIH: tangan kanan (di atas tangan kiri yang melintang) bergerak naik ke atas
   const moreProg = activePose.moreLift ? (Math.sin(elapsed * 3.8) + 1) * 0.5 : 0;
   const moreUpperXOffset = activePose.moreLift ? THREE.MathUtils.lerp(0.24, -0.34, moreProg) : 0;
   const moreLowerXOffset = activePose.moreLift ? THREE.MathUtils.lerp(0.16, -0.22, moreProg) : 0;
 
-  // BUKA: kedua-dua tangan berayun buka-tutup (Bahu Z -1.05 <-> -0.64)
   const openProg = activePose.openSweep ? (Math.sin(elapsed * 3.4) + 1) * 0.5 : 0;
   const openUpperZDelta = activePose.openSweep ? THREE.MathUtils.lerp(-0.20, 0.21, openProg) : 0;
 
-  // CUTI: ayunan lembut kedua-dua belah tangan
   const holidayWave = activePose.holidayWave ? Math.sin(elapsed * 3.8) * 0.08 : 0;
+
+  const mustProg = activePose.mustPress ? (Math.sin(elapsed * 3.2) + 1) * 0.5 : 0;
+  const mustUpperXOffset = activePose.mustPress ? THREE.MathUtils.lerp(-0.95, 0.0, mustProg) : 0;
+  const mustLowerXOffset = activePose.mustPress ? THREE.MathUtils.lerp(-0.18, 0.0, mustProg) : 0;
+
+  // WAKTU: ketukan/tudingan lembut ke arah pergelangan tangan kiri (jam)
+  const timeTapProg = activePose.timeWatchTap ? (Math.sin(elapsed * 6.8) + 1) * 0.5 : 0;
+  const timeHandXOffset = activePose.timeWatchTap ? THREE.MathUtils.lerp(-0.12, 0.14, timeTapProg) : 0;
+  const timeLowerXOffset = activePose.timeWatchTap ? THREE.MathUtils.lerp(-0.08, 0.08, timeTapProg) : 0;
 
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + ifUpDownOffset + moreUpperXOffset,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset,
     10,
     dt
   );
@@ -1281,7 +1356,7 @@ function updateAvatarPose(dt) {
   if (bones.rLowerArm) {
     bones.rLowerArm.rotation.x = damp(
       bones.rLowerArm.rotation.x,
-      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + maybeRightLowerX + moreLowerXOffset,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset,
       10,
       dt
     );
@@ -1297,7 +1372,7 @@ function updateAvatarPose(dt) {
   if (bones.rHand) {
     bones.rHand.rotation.x = damp(
       bones.rHand.rotation.x,
-      (activePose.rHandX ?? 0) + yellowShakePitch,
+      (activePose.rHandX ?? 0) + yellowShakePitch + timeHandXOffset,
       12,
       dt
     );
@@ -1465,6 +1540,10 @@ if (SpeechRecognition) {
       selectSign("BUKA");
     } else if (transcript.includes("CUTI") || transcript.includes("BERCUTI") || transcript.includes("REHAT")) {
       selectSign("CUTI");
+    } else if (transcript.includes("WAJIB") || transcript.includes("FARDHU") || transcript.includes("MESTI") || transcript.includes("PERLU")) {
+      selectSign("WAJIB");
+    } else if (transcript.includes("WAKTU") || transcript.includes("MASA") || transcript.includes("JAM") || transcript.includes("TEMPOH")) {
+      selectSign("WAKTU");
     } else if (transcript.includes("PUASA")) {
       selectSign("PUASA");
     } else if (transcript.includes("NIAT") || transcript.includes("BERNIAT")) {
