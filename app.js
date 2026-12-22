@@ -42,6 +42,7 @@ const IDLE_POSE = {
   greenShake: false,
   fastingSlide: false,
   breakFastMove: false,
+  eatMove: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -50,7 +51,9 @@ const IDLE_POSE = {
   holidayWave: false,
   mustPress: false,
   timeWatchTap: false,
-  voiceArc: false
+  voiceArc: false,
+  waterTapSide: false,
+  lectureSweep: false
 };
 
 const BASE_POSE = {
@@ -88,6 +91,7 @@ const BASE_POSE = {
   greenShake: false,
   fastingSlide: false,
   breakFastMove: false,
+  eatMove: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -96,7 +100,9 @@ const BASE_POSE = {
   holidayWave: false,
   mustPress: false,
   timeWatchTap: false,
-  voiceArc: false
+  voiceArc: false,
+  waterTapSide: false,
+  lectureSweep: false
 };
 
 const POSES = {
@@ -251,6 +257,20 @@ const POSES = {
     noseWave: false,
     lipPoint: true
   },
+  "MAKAN": {
+    ...BASE_POSE,
+    rUpperX: 0.72,
+    rUpperY: 0.05,
+    rUpperZ: -0.78,
+    rLowerX: 2.34,
+    rLowerY: -1.95,
+    rLowerZ: 0,
+    rHandX: 0.92,
+    rHandY: 0.68,
+    rHandZ: 0.32,
+    fingers: [1.00, 0.45, 0.45, 0.45, 0.45],
+    eatMove: true
+  },
   "PUASA": {
     ...BASE_POSE,
     rUpperX: 0.92,
@@ -379,6 +399,34 @@ const POSES = {
     rHandZ: 0.18,
     fingers: [1.00, 0.00, 0.00, 1.00, 1.00],
     voiceArc: true
+  },
+  "AIR": {
+    ...BASE_POSE,
+    rUpperX: 2.66,
+    rUpperY: 0.05,
+    rUpperZ: -1.60,
+    rLowerX: 0.72,
+    rLowerY: -2.02,
+    rLowerZ: 0,
+    rHandX: 0.24,
+    rHandY: -0.25,
+    rHandZ: 0.12,
+    fingers: [0.92, 0.05, 0.05, 0.05, 0.92],
+    waterTapSide: true
+  },
+  "CERAMAH": {
+    ...BASE_POSE,
+    rUpperX: -0.12,
+    rUpperY: 0.05,
+    rUpperZ: 0.38,
+    rLowerX: 2.51,
+    rLowerY: -2.21,
+    rLowerZ: 0,
+    rHandX: -0.57,
+    rHandY: -0.25,
+    rHandZ: 0.10,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    lectureSweep: true
   },
   "NIAT": {
     ...BASE_POSE,
@@ -662,6 +710,11 @@ const SEARCH_ALIASES = {
   MAK: "IBU",
   WANITA: "PEREMPUAN",
   BAU: "BUSUK",
+  MAKANAN: "MAKAN",
+  SUAP: "MAKAN",
+  SARAPAN: "MAKAN",
+  "MAKAN TENGAHARI": "MAKAN",
+  "MAKAN MALAM": "MAKAN",
   BERPUASA: "PUASA",
   SUNGKAI: "BUKA PUASA",
   BERBUKA: "BUKA PUASA",
@@ -680,6 +733,12 @@ const SEARCH_ALIASES = {
   CAKAP: "SUARA",
   SEBUT: "SUARA",
   KATA: "SUARA",
+  MINUM: "AIR",
+  "AIR MINUM": "AIR",
+  SYARAHAN: "CERAMAH",
+  UCAPAN: "CERAMAH",
+  KULIAH: "CERAMAH",
+  TAZKIRAH: "CERAMAH",
   BERNIAT: "NIAT",
   JIKA: "KALAU",
   SEKIRANYA: "KALAU",
@@ -1330,6 +1389,10 @@ function updateAvatarPose(dt) {
   const breakFastRise = activePose.breakFastMove ? (Math.sin(elapsed * 2.6) + 1) * 0.5 : 0;
   const breakFastUpperX = activePose.breakFastMove ? THREE.MathUtils.lerp(0.85, 0, breakFastRise) : 0;
 
+  const eatProg = activePose.eatMove ? (Math.sin(elapsed * 3.6) + 1) * 0.5 : 0;
+  const eatUpperXOffset = activePose.eatMove ? THREE.MathUtils.lerp(0.16, -0.14, eatProg) : 0;
+  const eatLowerXOffset = activePose.eatMove ? THREE.MathUtils.lerp(-0.14, 0.16, eatProg) : 0;
+
   const ifUpDownOffset = activePose.ifBounce ? Math.sin(elapsed * 4.5) * 0.35 : 0;
 
   const noSideWave = activePose.noWave ? Math.sin(elapsed * 6.0) : 0;
@@ -1363,16 +1426,24 @@ function updateAvatarPose(dt) {
   const voiceLowerXOffset = activePose.voiceArc ? THREE.MathUtils.lerp(0.14, -0.28, voiceProg) : 0;
   const voiceHandYOffset = activePose.voiceArc ? THREE.MathUtils.lerp(0.16, -0.18, voiceProg) : 0;
 
+  const waterProg = activePose.waterTapSide ? (Math.sin(elapsed * 5.2) + 1) * 0.5 : 0;
+  const waterUpperZOffset = activePose.waterTapSide ? THREE.MathUtils.lerp(-0.16, 0.10, waterProg) : 0;
+  const waterLowerYOffset = activePose.waterTapSide ? THREE.MathUtils.lerp(-0.14, 0.12, waterProg) : 0;
+  const waterHandYOffset = activePose.waterTapSide ? THREE.MathUtils.lerp(-0.12, 0.12, waterProg) : 0;
+
+  const lectureProg = activePose.lectureSweep ? (Math.sin(elapsed * 3.2) + 1) * 0.5 : 0;
+  const lectureUpperXOffset = activePose.lectureSweep ? THREE.MathUtils.lerp(-0.11, 0.12, lectureProg) : 0;
+
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + eatUpperXOffset + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
     10,
     dt
   );
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
     10,
     dt
   );
@@ -1380,13 +1451,13 @@ function updateAvatarPose(dt) {
   if (bones.rLowerArm) {
     bones.rLowerArm.rotation.x = damp(
       bones.rLowerArm.rotation.x,
-      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + eatLowerXOffset + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
       10,
       dt
     );
     bones.rLowerArm.rotation.y = damp(
       bones.rLowerArm.rotation.y,
-      (activePose.rLowerY ?? 0) + noLowerYOffset,
+      (activePose.rLowerY ?? 0) + noLowerYOffset + waterLowerYOffset,
       10,
       dt
     );
@@ -1402,7 +1473,7 @@ function updateAvatarPose(dt) {
     );
     bones.rHand.rotation.y = damp(
       bones.rHand.rotation.y,
-      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset,
+      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset + waterHandYOffset,
       12,
       dt
     );
@@ -1562,6 +1633,8 @@ if (SpeechRecognition) {
       selectSign("BUKA PUASA");
     } else if (transcript.includes("BUKA") || transcript.includes("TERBUKA")) {
       selectSign("BUKA");
+    } else if (transcript.includes("MAKAN") || transcript.includes("MAKANAN") || transcript.includes("SUAP") || transcript.includes("SARAPAN")) {
+      selectSign("MAKAN");
     } else if (transcript.includes("CUTI") || transcript.includes("BERCUTI") || transcript.includes("REHAT")) {
       selectSign("CUTI");
     } else if (transcript.includes("WAJIB") || transcript.includes("FARDHU") || transcript.includes("MESTI") || transcript.includes("PERLU")) {
@@ -1570,6 +1643,10 @@ if (SpeechRecognition) {
       selectSign("WAKTU");
     } else if (transcript.includes("SUARA") || transcript.includes("BUNYI") || transcript.includes("CAKAP") || transcript.includes("SEBUT") || transcript.includes("KATA")) {
       selectSign("SUARA");
+    } else if (transcript.includes("AIR") || transcript.includes("MINUM")) {
+      selectSign("AIR");
+    } else if (transcript.includes("CERAMAH") || transcript.includes("SYARAHAN") || transcript.includes("UCAPAN") || transcript.includes("KULIAH") || transcript.includes("TAZKIRAH")) {
+      selectSign("CERAMAH");
     } else if (transcript.includes("PUASA")) {
       selectSign("PUASA");
     } else if (transcript.includes("NIAT") || transcript.includes("BERNIAT")) {
