@@ -43,6 +43,8 @@ const IDLE_POSE = {
   fastingSlide: false,
   breakFastMove: false,
   eatMove: false,
+  politicsCircle: false,
+  crazyCircle: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -92,6 +94,8 @@ const BASE_POSE = {
   fastingSlide: false,
   breakFastMove: false,
   eatMove: false,
+  politicsCircle: false,
+  crazyCircle: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -270,6 +274,34 @@ const POSES = {
     rHandZ: 0.32,
     fingers: [1.00, 0.45, 0.45, 0.45, 0.45],
     eatMove: true
+  },
+  "POLITIK": {
+    ...BASE_POSE,
+    rUpperX: -0.42,
+    rUpperY: 0.05,
+    rUpperZ: -0.15,
+    rLowerX: 2.59,
+    rLowerY: -2.17,
+    rLowerZ: 0,
+    rHandX: 0.99,
+    rHandY: 0.11,
+    rHandZ: -0.42,
+    fingers: [1.00, 0.05, 0.56, 1.00, 1.00],
+    politicsCircle: true
+  },
+  "GILA": {
+    ...BASE_POSE,
+    rUpperX: -0.35,
+    rUpperY: 0.05,
+    rUpperZ: -0.18,
+    rLowerX: 1.98,
+    rLowerY: -1.98,
+    rLowerZ: 0,
+    rHandX: 1.03,
+    rHandY: 0.15,
+    rHandZ: 0.88,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    crazyCircle: true
   },
   "PUASA": {
     ...BASE_POSE,
@@ -715,6 +747,13 @@ const SEARCH_ALIASES = {
   SARAPAN: "MAKAN",
   "MAKAN TENGAHARI": "MAKAN",
   "MAKAN MALAM": "MAKAN",
+  BERPOLITIK: "POLITIK",
+  PARTI: "POLITIK",
+  KERAJAAN: "POLITIK",
+  PARLIMEN: "POLITIK",
+  EDAN: "GILA",
+  "TERGILA-GILA": "GILA",
+  "SAKIT OTAK": "GILA",
   BERPUASA: "PUASA",
   SUNGKAI: "BUKA PUASA",
   BERBUKA: "BUKA PUASA",
@@ -1393,6 +1432,12 @@ function updateAvatarPose(dt) {
   const eatUpperXOffset = activePose.eatMove ? THREE.MathUtils.lerp(0.16, -0.14, eatProg) : 0;
   const eatLowerXOffset = activePose.eatMove ? THREE.MathUtils.lerp(-0.14, 0.16, eatProg) : 0;
 
+  const politicsUpperX = activePose.politicsCircle ? Math.sin(elapsed * 4.5) * 0.08 : 0;
+  const politicsUpperZ = activePose.politicsCircle ? Math.cos(elapsed * 4.5) * 0.08 : 0;
+
+  const crazyUpperX = activePose.crazyCircle ? Math.sin(elapsed * 5.2) * 0.09 : 0;
+  const crazyUpperZ = activePose.crazyCircle ? Math.cos(elapsed * 5.2) * 0.09 : 0;
+
   const ifUpDownOffset = activePose.ifBounce ? Math.sin(elapsed * 4.5) * 0.35 : 0;
 
   const noSideWave = activePose.noWave ? Math.sin(elapsed * 6.0) : 0;
@@ -1436,14 +1481,14 @@ function updateAvatarPose(dt) {
 
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + eatUpperXOffset + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + eatUpperXOffset + politicsUpperX + crazyUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
     10,
     dt
   );
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + politicsUpperZ + crazyUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
     10,
     dt
   );
@@ -1635,6 +1680,10 @@ if (SpeechRecognition) {
       selectSign("BUKA");
     } else if (transcript.includes("MAKAN") || transcript.includes("MAKANAN") || transcript.includes("SUAP") || transcript.includes("SARAPAN")) {
       selectSign("MAKAN");
+    } else if (transcript.includes("POLITIK") || transcript.includes("BERPOLITIK") || transcript.includes("PARTI") || transcript.includes("KERAJAAN") || transcript.includes("PARLIMEN")) {
+      selectSign("POLITIK");
+    } else if (transcript.includes("GILA") || transcript.includes("EDAN") || transcript.includes("TERGILA-GILA") || transcript.includes("SAKIT OTAK")) {
+      selectSign("GILA");
     } else if (transcript.includes("CUTI") || transcript.includes("BERCUTI") || transcript.includes("REHAT")) {
       selectSign("CUTI");
     } else if (transcript.includes("WAJIB") || transcript.includes("FARDHU") || transcript.includes("MESTI") || transcript.includes("PERLU")) {
