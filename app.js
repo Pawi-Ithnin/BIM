@@ -45,6 +45,8 @@ const IDLE_POSE = {
   eatMove: false,
   politicsCircle: false,
   crazyCircle: false,
+  melakaWave: false,
+  selangorTap: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -96,6 +98,8 @@ const BASE_POSE = {
   eatMove: false,
   politicsCircle: false,
   crazyCircle: false,
+  melakaWave: false,
+  selangorTap: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -302,6 +306,34 @@ const POSES = {
     rHandZ: 0.88,
     fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
     crazyCircle: true
+  },
+  "MELAKA": {
+    ...BASE_POSE,
+    rUpperX: 0.76,
+    rUpperY: 0.05,
+    rUpperZ: -1.03,
+    rLowerX: 2.02,
+    rLowerY: -2.17,
+    rLowerZ: 0,
+    rHandX: 2.59,
+    rHandY: 0.38,
+    rHandZ: -1.60,
+    fingers: [0.15, 0.05, 0.05, 0.05, 0.05],
+    melakaWave: true
+  },
+  "SELANGOR": {
+    ...BASE_POSE,
+    rUpperX: -2.36,
+    rUpperY: 0.05,
+    rUpperZ: 0.65,
+    rLowerX: -2.25,
+    rLowerY: -1.79,
+    rLowerZ: 0,
+    rHandX: 1.65,
+    rHandY: -0.04,
+    rHandZ: 0.08,
+    fingers: [0.42, 0.45, 0.45, 0.45, 0.45],
+    selangorTap: false
   },
   "PUASA": {
     ...BASE_POSE,
@@ -754,6 +786,11 @@ const SEARCH_ALIASES = {
   EDAN: "GILA",
   "TERGILA-GILA": "GILA",
   "SAKIT OTAK": "GILA",
+  "NEGERI MELAKA": "MELAKA",
+  "BANDARAYA MELAKA": "MELAKA",
+  MALACCA: "MELAKA",
+  "NEGERI SELANGOR": "SELANGOR",
+  "SHAH ALAM": "SELANGOR",
   BERPUASA: "PUASA",
   SUNGKAI: "BUKA PUASA",
   BERBUKA: "BUKA PUASA",
@@ -1438,6 +1475,14 @@ function updateAvatarPose(dt) {
   const crazyUpperX = activePose.crazyCircle ? Math.sin(elapsed * 5.2) * 0.09 : 0;
   const crazyUpperZ = activePose.crazyCircle ? Math.cos(elapsed * 5.2) * 0.09 : 0;
 
+  const melakaProg = activePose.melakaWave ? Math.sin(elapsed * 6.5) : 0;
+  const melakaUpperX = activePose.melakaWave ? melakaProg * 0.07 : 0;
+  const melakaHandZ = activePose.melakaWave ? melakaProg * 0.12 : 0;
+
+  const selangorProg = activePose.selangorTap ? (Math.sin(elapsed * 5.8) + 1) * 0.5 : 0;
+  const selangorUpperX = activePose.selangorTap ? THREE.MathUtils.lerp(-0.08, 0.08, selangorProg) : 0;
+  const selangorLowerX = activePose.selangorTap ? THREE.MathUtils.lerp(-0.06, 0.06, selangorProg) : 0;
+
   const ifUpDownOffset = activePose.ifBounce ? Math.sin(elapsed * 4.5) * 0.35 : 0;
 
   const noSideWave = activePose.noWave ? Math.sin(elapsed * 6.0) : 0;
@@ -1481,7 +1526,7 @@ function updateAvatarPose(dt) {
 
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + eatUpperXOffset + politicsUpperX + crazyUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + eatUpperXOffset + politicsUpperX + crazyUpperX + melakaUpperX + selangorUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
     10,
     dt
   );
@@ -1496,7 +1541,7 @@ function updateAvatarPose(dt) {
   if (bones.rLowerArm) {
     bones.rLowerArm.rotation.x = damp(
       bones.rLowerArm.rotation.x,
-      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + eatLowerXOffset + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + eatLowerXOffset + selangorLowerX + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
       10,
       dt
     );
@@ -1524,7 +1569,7 @@ function updateAvatarPose(dt) {
     );
     bones.rHand.rotation.z = damp(
       bones.rHand.rotation.z,
-      (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ + blueShakeRoll + greenShakeRoll,
+      (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ + melakaHandZ + blueShakeRoll + greenShakeRoll,
       12,
       dt
     );
@@ -1561,10 +1606,20 @@ function updateAvatarPose(dt) {
     bones.lHand.rotation.z = damp(bones.lHand.rotation.z, activePose.lHandZ ?? 0, 12, dt);
   }
 
+  const melakaFingerCurl = activePose.melakaWave
+    ? ((Math.sin(elapsed * 6.5) + 1) * 0.5) * 0.47
+    : 0;
+
   const baseCurl = activePose.breakFastMove ? THREE.MathUtils.lerp(0.85, 0.05, breakFastRise) : null;
-  const [fThumb, fIndex, fMiddle, fRing, fLittle] = baseCurl !== null
+  const [rawThumb, rawIndex, rawMiddle, rawRing, rawLittle] = baseCurl !== null
     ? [baseCurl, baseCurl, baseCurl, baseCurl, baseCurl]
     : activePose.fingers;
+
+  const fThumb = rawThumb;
+  const fIndex = THREE.MathUtils.clamp(rawIndex + melakaFingerCurl, 0, 1);
+  const fMiddle = THREE.MathUtils.clamp(rawMiddle + melakaFingerCurl, 0, 1);
+  const fRing = THREE.MathUtils.clamp(rawRing + melakaFingerCurl, 0, 1);
+  const fLittle = THREE.MathUtils.clamp(rawLittle + melakaFingerCurl, 0, 1);
 
   applyThumbCurl(bones.rThumbProximal, bones.rThumbDistal, fThumb, dt);
   applyFingerCurl(bones.rIndexProximal, bones.rIndexIntermediate, bones.rIndexDistal, fIndex, dt);
@@ -1684,6 +1739,10 @@ if (SpeechRecognition) {
       selectSign("POLITIK");
     } else if (transcript.includes("GILA") || transcript.includes("EDAN") || transcript.includes("TERGILA-GILA") || transcript.includes("SAKIT OTAK")) {
       selectSign("GILA");
+    } else if (transcript.includes("MELAKA") || transcript.includes("MALACCA")) {
+      selectSign("MELAKA");
+    } else if (transcript.includes("SELANGOR") || transcript.includes("SHAH ALAM")) {
+      selectSign("SELANGOR");
     } else if (transcript.includes("CUTI") || transcript.includes("BERCUTI") || transcript.includes("REHAT")) {
       selectSign("CUTI");
     } else if (transcript.includes("WAJIB") || transcript.includes("FARDHU") || transcript.includes("MESTI") || transcript.includes("PERLU")) {
