@@ -47,6 +47,9 @@ const IDLE_POSE = {
   crazyCircle: false,
   melakaWave: false,
   selangorTap: false,
+  perakTap: false,
+  kedahSweep: false,
+  sabahMove: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -100,6 +103,9 @@ const BASE_POSE = {
   crazyCircle: false,
   melakaWave: false,
   selangorTap: false,
+  perakTap: false,
+  kedahSweep: false,
+  sabahMove: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -334,6 +340,48 @@ const POSES = {
     rHandZ: 0.08,
     fingers: [0.42, 0.45, 0.45, 0.45, 0.45],
     selangorTap: false
+  },
+  "PERAK": {
+    ...BASE_POSE,
+    rUpperX: 0.94,
+    rUpperY: 0.05,
+    rUpperZ: -0.86,
+    rLowerX: 2.32,
+    rLowerY: -2.06,
+    rLowerZ: 0,
+    rHandX: 0.86,
+    rHandY: 0.82,
+    rHandZ: 0.38,
+    fingers: [0.35, 0.48, 0.48, 0.48, 0.48],
+    perakTap: true
+  },
+  "KEDAH": {
+    ...BASE_POSE,
+    rUpperX: 0.80,
+    rUpperY: 0.08,
+    rUpperZ: -0.84,
+    rLowerX: 2.47,
+    rLowerY: -2.08,
+    rLowerZ: 0,
+    rHandX: 0.96,
+    rHandY: 1.64,
+    rHandZ: 0.28,
+    fingers: [1.00, 0.00, 0.57, 1.00, 0.92],
+    kedahSweep: true
+  },
+  "SABAH": {
+    ...BASE_POSE,
+    rUpperX: 0.15,
+    rUpperY: 0.05,
+    rUpperZ: 0.84,
+    rLowerX: 1.41,
+    rLowerY: -2.17,
+    rLowerZ: 0,
+    rHandX: 0.08,
+    rHandY: 0.42,
+    rHandZ: 0.27,
+    fingers: [1.00, 1.00, 1.00, 1.00, 1.00],
+    sabahMove: true
   },
   "PUASA": {
     ...BASE_POSE,
@@ -791,6 +839,12 @@ const SEARCH_ALIASES = {
   MALACCA: "MELAKA",
   "NEGERI SELANGOR": "SELANGOR",
   "SHAH ALAM": "SELANGOR",
+  "NEGERI PERAK": "PERAK",
+  IPOH: "PERAK",
+  "NEGERI KEDAH": "KEDAH",
+  "ALOR SETAR": "KEDAH",
+  "NEGERI SABAH": "SABAH",
+  "KOTA KINABALU": "SABAH",
   BERPUASA: "PUASA",
   SUNGKAI: "BUKA PUASA",
   BERBUKA: "BUKA PUASA",
@@ -1483,6 +1537,17 @@ function updateAvatarPose(dt) {
   const selangorUpperX = activePose.selangorTap ? THREE.MathUtils.lerp(-0.08, 0.08, selangorProg) : 0;
   const selangorLowerX = activePose.selangorTap ? THREE.MathUtils.lerp(-0.06, 0.06, selangorProg) : 0;
 
+  const perakProg = activePose.perakTap ? (Math.sin(elapsed * 5.5) + 1) * 0.5 : 0;
+  const perakUpperX = activePose.perakTap ? THREE.MathUtils.lerp(0.08, -0.07, perakProg) : 0;
+  const perakLowerX = activePose.perakTap ? THREE.MathUtils.lerp(-0.06, 0.08, perakProg) : 0;
+
+  const kedahProg = activePose.kedahSweep ? (Math.sin(elapsed * 5.0) + 1) * 0.5 : 0;
+  const kedahUpperZ = activePose.kedahSweep ? THREE.MathUtils.lerp(0.04, -0.05, kedahProg) : 0;
+  const kedahHandY = activePose.kedahSweep ? THREE.MathUtils.lerp(-0.05, 0.06, kedahProg) : 0;
+
+  const sabahProg = activePose.sabahMove ? (Math.sin(elapsed * 3.8) + 1) * 0.5 : 0;
+  const sabahUpperZ = activePose.sabahMove ? THREE.MathUtils.lerp(-0.46, 0.45, sabahProg) : 0;
+
   const ifUpDownOffset = activePose.ifBounce ? Math.sin(elapsed * 4.5) * 0.35 : 0;
 
   const noSideWave = activePose.noWave ? Math.sin(elapsed * 6.0) : 0;
@@ -1526,14 +1591,14 @@ function updateAvatarPose(dt) {
 
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + eatUpperXOffset + politicsUpperX + crazyUpperX + melakaUpperX + selangorUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + eatUpperXOffset + politicsUpperX + crazyUpperX + melakaUpperX + selangorUpperX + perakUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
     10,
     dt
   );
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ + politicsUpperZ + crazyUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + politicsUpperZ + crazyUpperZ + kedahUpperZ + sabahUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
     10,
     dt
   );
@@ -1541,7 +1606,7 @@ function updateAvatarPose(dt) {
   if (bones.rLowerArm) {
     bones.rLowerArm.rotation.x = damp(
       bones.rLowerArm.rotation.x,
-      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + eatLowerXOffset + selangorLowerX + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + eatLowerXOffset + selangorLowerX + perakLowerX + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
       10,
       dt
     );
@@ -1563,7 +1628,7 @@ function updateAvatarPose(dt) {
     );
     bones.rHand.rotation.y = damp(
       bones.rHand.rotation.y,
-      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset + waterHandYOffset,
+      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + kedahHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset + waterHandYOffset,
       12,
       dt
     );
@@ -1743,6 +1808,12 @@ if (SpeechRecognition) {
       selectSign("MELAKA");
     } else if (transcript.includes("SELANGOR") || transcript.includes("SHAH ALAM")) {
       selectSign("SELANGOR");
+    } else if (transcript.includes("PERAK") || transcript.includes("IPOH")) {
+      selectSign("PERAK");
+    } else if (transcript.includes("KEDAH") || transcript.includes("ALOR SETAR")) {
+      selectSign("KEDAH");
+    } else if (transcript.includes("SABAH") || transcript.includes("KOTA KINABALU")) {
+      selectSign("SABAH");
     } else if (transcript.includes("CUTI") || transcript.includes("BERCUTI") || transcript.includes("REHAT")) {
       selectSign("CUTI");
     } else if (transcript.includes("WAJIB") || transcript.includes("FARDHU") || transcript.includes("MESTI") || transcript.includes("PERLU")) {
