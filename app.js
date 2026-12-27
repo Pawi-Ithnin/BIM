@@ -50,6 +50,10 @@ const IDLE_POSE = {
   perakTap: false,
   kedahSweep: false,
   sabahMove: false,
+  pahangSweep: false,
+  perlisArc: false,
+  thankYouMove: false,
+  tastySweep: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -106,6 +110,10 @@ const BASE_POSE = {
   perakTap: false,
   kedahSweep: false,
   sabahMove: false,
+  pahangSweep: false,
+  perlisArc: false,
+  thankYouMove: false,
+  tastySweep: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -271,6 +279,34 @@ const POSES = {
     noseWave: false,
     lipPoint: true
   },
+  "TERIMA KASIH": {
+    ...BASE_POSE,
+    rUpperX: 0.69,
+    rUpperY: 0.05,
+    rUpperZ: -0.76,
+    rLowerX: 2.44,
+    rLowerY: -1.95,
+    rLowerZ: 0,
+    rHandX: 0.82,
+    rHandY: 0.65,
+    rHandZ: 0.32,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    thankYouMove: true
+  },
+  "SEDAP": {
+    ...BASE_POSE,
+    rUpperX: 0.86,
+    rUpperY: 0.05,
+    rUpperZ: -0.82,
+    rLowerX: 2.32,
+    rLowerY: -1.92,
+    rLowerZ: 0,
+    rHandX: 0.85,
+    rHandY: 0.75,
+    rHandZ: 0.35,
+    fingers: [0.10, 0.05, 0.90, 0.90, 0.90],
+    tastySweep: true
+  },
   "MAKAN": {
     ...BASE_POSE,
     rUpperX: 0.72,
@@ -382,6 +418,44 @@ const POSES = {
     rHandZ: 0.27,
     fingers: [1.00, 1.00, 1.00, 1.00, 1.00],
     sabahMove: true
+  },
+  "PAHANG": {
+    ...BASE_POSE,
+    rUpperX: 0.57,
+    rUpperY: 0.05,
+    rUpperZ: -0.88,
+    rLowerX: 2.25,
+    rLowerY: -1.92,
+    rLowerZ: 0,
+    rHandX: 0.28,
+    rHandY: 0.55,
+    rHandZ: 0.22,
+    lUpperX: 0.57,
+    lUpperY: -0.05,
+    lUpperZ: 0.88,
+    lLowerX: 2.25,
+    lLowerY: 1.92,
+    lLowerZ: 0,
+    lHandX: 0.28,
+    lHandY: -0.55,
+    lHandZ: -0.22,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    lFingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    pahangSweep: true
+  },
+  "PERLIS": {
+    ...BASE_POSE,
+    rUpperX: 0.00,
+    rUpperY: 0.05,
+    rUpperZ: -0.80,
+    rLowerX: 2.38,
+    rLowerY: -1.98,
+    rLowerZ: 0,
+    rHandX: 0.46,
+    rHandY: 0.23,
+    rHandZ: 0.23,
+    fingers: [0.05, 0.05, 0.05, 0.05, 0.05],
+    perlisArc: true
   },
   "PUASA": {
     ...BASE_POSE,
@@ -822,6 +896,12 @@ const SEARCH_ALIASES = {
   MAK: "IBU",
   WANITA: "PEREMPUAN",
   BAU: "BUSUK",
+  TQ: "TERIMA KASIH",
+  "THANK YOU": "TERIMA KASIH",
+  MEKASIH: "TERIMA KASIH",
+  LAZAT: "SEDAP",
+  ENAK: "SEDAP",
+  YUMMY: "SEDAP",
   MAKANAN: "MAKAN",
   SUAP: "MAKAN",
   SARAPAN: "MAKAN",
@@ -845,6 +925,10 @@ const SEARCH_ALIASES = {
   "ALOR SETAR": "KEDAH",
   "NEGERI SABAH": "SABAH",
   "KOTA KINABALU": "SABAH",
+  "NEGERI PAHANG": "PAHANG",
+  KUANTAN: "PAHANG",
+  "NEGERI PERLIS": "PERLIS",
+  KANGAR: "PERLIS",
   BERPUASA: "PUASA",
   SUNGKAI: "BUKA PUASA",
   BERBUKA: "BUKA PUASA",
@@ -1519,6 +1603,14 @@ function updateAvatarPose(dt) {
   const breakFastRise = activePose.breakFastMove ? (Math.sin(elapsed * 2.6) + 1) * 0.5 : 0;
   const breakFastUpperX = activePose.breakFastMove ? THREE.MathUtils.lerp(0.85, 0, breakFastRise) : 0;
 
+  const thankYouProg = activePose.thankYouMove ? (Math.sin(elapsed * 2.6) + 1) * 0.5 : 0;
+  const thankYouUpperX = activePose.thankYouMove ? THREE.MathUtils.lerp(-0.08, 0.60, thankYouProg) : 0;
+  const thankYouLowerX = activePose.thankYouMove ? THREE.MathUtils.lerp(0.04, -0.06, thankYouProg) : 0;
+
+  const tastyProg = activePose.tastySweep ? (Math.sin(elapsed * 3.0) + 1) * 0.5 : 0;
+  const tastyUpperZ = activePose.tastySweep ? THREE.MathUtils.lerp(0.0, 0.34, tastyProg) : 0;
+  const tastyHandY = activePose.tastySweep ? THREE.MathUtils.lerp(0.0, -0.45, tastyProg) : 0;
+
   const eatProg = activePose.eatMove ? (Math.sin(elapsed * 3.6) + 1) * 0.5 : 0;
   const eatUpperXOffset = activePose.eatMove ? THREE.MathUtils.lerp(0.16, -0.14, eatProg) : 0;
   const eatLowerXOffset = activePose.eatMove ? THREE.MathUtils.lerp(-0.14, 0.16, eatProg) : 0;
@@ -1547,6 +1639,14 @@ function updateAvatarPose(dt) {
 
   const sabahProg = activePose.sabahMove ? (Math.sin(elapsed * 3.8) + 1) * 0.5 : 0;
   const sabahUpperZ = activePose.sabahMove ? THREE.MathUtils.lerp(-0.46, 0.45, sabahProg) : 0;
+
+  const pahangProg = activePose.pahangSweep ? (Math.sin(elapsed * 3.4) + 1) * 0.5 : 0;
+  const pahangUpperX = activePose.pahangSweep ? THREE.MathUtils.lerp(-0.12, 0.24, pahangProg) : 0;
+  const pahangUpperZ = activePose.pahangSweep ? THREE.MathUtils.lerp(0.0, 0.16, pahangProg) : 0;
+  const pahangLowerX = activePose.pahangSweep ? THREE.MathUtils.lerp(0.08, -0.24, pahangProg) : 0;
+
+  const perlisProg = activePose.perlisArc ? (Math.sin(elapsed * 2.6) + 1) * 0.5 : 0;
+  const perlisHandXOffset = activePose.perlisArc ? THREE.MathUtils.lerp(0.0, 2.25, perlisProg) : 0;
 
   const ifUpDownOffset = activePose.ifBounce ? Math.sin(elapsed * 4.5) * 0.35 : 0;
 
@@ -1591,14 +1691,14 @@ function updateAvatarPose(dt) {
 
   bones.rUpperArm.rotation.x = damp(
     bones.rUpperArm.rotation.x,
-    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + eatUpperXOffset + politicsUpperX + crazyUpperX + melakaUpperX + selangorUpperX + perakUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
+    (activePose.rUpperX ?? 0) + pulseOffset + chinRubUpperX + lipPointUpperX + toothPointUpperX + todayDownOffset + breakFastUpperX + thankYouUpperX + eatUpperXOffset + politicsUpperX + crazyUpperX + melakaUpperX + selangorUpperX + perakUpperX + pahangUpperX + ifUpDownOffset + moreUpperXOffset + mustUpperXOffset + lectureUpperXOffset,
     10,
     dt
   );
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ + politicsUpperZ + crazyUpperZ + kedahUpperZ + sabahUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + tastyUpperZ + politicsUpperZ + crazyUpperZ + kedahUpperZ + sabahUpperZ + pahangUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
     10,
     dt
   );
@@ -1606,7 +1706,7 @@ function updateAvatarPose(dt) {
   if (bones.rLowerArm) {
     bones.rLowerArm.rotation.x = damp(
       bones.rLowerArm.rotation.x,
-      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + eatLowerXOffset + selangorLowerX + perakLowerX + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
+      (activePose.rLowerX ?? 0) + pulseOffset * 1.1 + thankYouLowerX + eatLowerXOffset + selangorLowerX + perakLowerX + pahangLowerX + maybeRightLowerX + moreLowerXOffset + mustLowerXOffset + timeLowerXOffset + voiceLowerXOffset,
       10,
       dt
     );
@@ -1622,13 +1722,13 @@ function updateAvatarPose(dt) {
   if (bones.rHand) {
     bones.rHand.rotation.x = damp(
       bones.rHand.rotation.x,
-      (activePose.rHandX ?? 0) + yellowShakePitch + timeHandXOffset,
+      (activePose.rHandX ?? 0) + perlisHandXOffset + yellowShakePitch + timeHandXOffset,
       12,
       dt
     );
     bones.rHand.rotation.y = damp(
       bones.rHand.rotation.y,
-      (activePose.rHandY ?? 0) + noseWaveOffset + lipPointHandY + toothPointHandY + kedahHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset + waterHandYOffset,
+      (activePose.rHandY ?? 0) + tastyHandY + noseWaveOffset + lipPointHandY + toothPointHandY + kedahHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset + waterHandYOffset,
       12,
       dt
     );
@@ -1643,14 +1743,14 @@ function updateAvatarPose(dt) {
   if (bones.lUpperArm) {
     bones.lUpperArm.rotation.x = damp(
       bones.lUpperArm.rotation.x,
-      (activePose.lUpperX ?? 0.05) + todayDownOffset + ifUpDownOffset,
+      (activePose.lUpperX ?? 0.05) + pahangUpperX + todayDownOffset + ifUpDownOffset,
       10,
       dt
     );
     bones.lUpperArm.rotation.y = damp(bones.lUpperArm.rotation.y, activePose.lUpperY ?? 0, 10, dt);
     bones.lUpperArm.rotation.z = damp(
       bones.lUpperArm.rotation.z,
-      (activePose.lUpperZ ?? -1.32) - openUpperZDelta - holidayWave,
+      (activePose.lUpperZ ?? -1.32) - pahangUpperZ - openUpperZDelta - holidayWave,
       10,
       dt
     );
@@ -1658,7 +1758,7 @@ function updateAvatarPose(dt) {
   if (bones.lLowerArm) {
     bones.lLowerArm.rotation.x = damp(
       bones.lLowerArm.rotation.x,
-      (activePose.lLowerX ?? 0.25) + maybeLeftLowerX,
+      (activePose.lLowerX ?? 0.25) + pahangLowerX + maybeLeftLowerX,
       10,
       dt
     );
@@ -1680,8 +1780,11 @@ function updateAvatarPose(dt) {
     ? [baseCurl, baseCurl, baseCurl, baseCurl, baseCurl]
     : activePose.fingers;
 
-  const fThumb = rawThumb;
-  const fIndex = THREE.MathUtils.clamp(rawIndex + melakaFingerCurl, 0, 1);
+  const tastyThumbCurl = activePose.tastySweep ? THREE.MathUtils.lerp(0.85, 0.05, tastyProg) : 0;
+  const tastyIndexCurl = activePose.tastySweep ? THREE.MathUtils.lerp(0.05, 0.90, tastyProg) : 0;
+
+  const fThumb = activePose.tastySweep ? tastyThumbCurl : rawThumb;
+  const fIndex = activePose.tastySweep ? tastyIndexCurl : THREE.MathUtils.clamp(rawIndex + melakaFingerCurl, 0, 1);
   const fMiddle = THREE.MathUtils.clamp(rawMiddle + melakaFingerCurl, 0, 1);
   const fRing = THREE.MathUtils.clamp(rawRing + melakaFingerCurl, 0, 1);
   const fLittle = THREE.MathUtils.clamp(rawLittle + melakaFingerCurl, 0, 1);
@@ -1776,7 +1879,11 @@ if (SpeechRecognition) {
       return;
     }
 
-    if (transcript.includes("SAYA")) {
+    if (transcript.includes("SEDAP") || transcript.includes("LAZAT") || transcript.includes("ENAK") || transcript.includes("YUMMY")) {
+      selectSign("SEDAP");
+    } else if (transcript.includes("TERIMA KASIH") || transcript.includes("MEKASIH") || transcript.includes("THANK YOU")) {
+      selectSign("TERIMA KASIH");
+    } else if (transcript.includes("SAYA")) {
       selectSign("SAYA");
     } else if (transcript.includes("AWAK") || transcript.includes("ANDA")) {
       selectSign("AWAK");
@@ -1814,6 +1921,10 @@ if (SpeechRecognition) {
       selectSign("KEDAH");
     } else if (transcript.includes("SABAH") || transcript.includes("KOTA KINABALU")) {
       selectSign("SABAH");
+    } else if (transcript.includes("PAHANG") || transcript.includes("KUANTAN")) {
+      selectSign("PAHANG");
+    } else if (transcript.includes("PERLIS") || transcript.includes("KANGAR")) {
+      selectSign("PERLIS");
     } else if (transcript.includes("CUTI") || transcript.includes("BERCUTI") || transcript.includes("REHAT")) {
       selectSign("CUTI");
     } else if (transcript.includes("WAJIB") || transcript.includes("FARDHU") || transcript.includes("MESTI") || transcript.includes("PERLU")) {
