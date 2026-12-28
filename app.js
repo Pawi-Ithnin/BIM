@@ -54,6 +54,7 @@ const IDLE_POSE = {
   perlisArc: false,
   thankYouMove: false,
   tastySweep: false,
+  schoolSlide: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -114,6 +115,7 @@ const BASE_POSE = {
   perlisArc: false,
   thankYouMove: false,
   tastySweep: false,
+  schoolSlide: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -306,6 +308,30 @@ const POSES = {
     rHandZ: 0.35,
     fingers: [0.10, 0.05, 0.90, 0.90, 0.90],
     tastySweep: true
+  },
+  "SEKOLAH": {
+    ...BASE_POSE,
+    rUpperX: 0.72,
+    rUpperY: 0.05,
+    rUpperZ: -0.35,
+    rLowerX: 2.25,
+    rLowerY: -2.44,
+    rLowerZ: 0,
+    rHandX: 0.55,
+    rHandY: 0.53,
+    rHandZ: 0.34,
+    lUpperX: 0.72,
+    lUpperY: -0.05,
+    lUpperZ: 0.35,
+    lLowerX: 2.25,
+    lLowerY: 2.68,
+    lLowerZ: 0,
+    lHandX: 0.49,
+    lHandY: -0.65,
+    lHandZ: 0.10,
+    fingers: [0.35, 0.42, 0.45, 0.48, 0.50],
+    lFingers: [0.35, 0.42, 0.45, 0.48, 0.50],
+    schoolSlide: true
   },
   "MAKAN": {
     ...BASE_POSE,
@@ -902,6 +928,10 @@ const SEARCH_ALIASES = {
   LAZAT: "SEDAP",
   ENAK: "SEDAP",
   YUMMY: "SEDAP",
+  SK: "SEKOLAH",
+  MADRASAH: "SEKOLAH",
+  KELAS: "SEKOLAH",
+  SCHOOL: "SEKOLAH",
   MAKANAN: "MAKAN",
   SUAP: "MAKAN",
   SARAPAN: "MAKAN",
@@ -1611,6 +1641,10 @@ function updateAvatarPose(dt) {
   const tastyUpperZ = activePose.tastySweep ? THREE.MathUtils.lerp(0.0, 0.34, tastyProg) : 0;
   const tastyHandY = activePose.tastySweep ? THREE.MathUtils.lerp(0.0, -0.45, tastyProg) : 0;
 
+  const schoolWave = activePose.schoolSlide ? Math.sin(elapsed * 4.6) : 0;
+  const schoolUpperZ = activePose.schoolSlide ? schoolWave * 0.24 : 0;
+  const schoolHandY = activePose.schoolSlide ? schoolWave * 0.22 : 0;
+
   const eatProg = activePose.eatMove ? (Math.sin(elapsed * 3.6) + 1) * 0.5 : 0;
   const eatUpperXOffset = activePose.eatMove ? THREE.MathUtils.lerp(0.16, -0.14, eatProg) : 0;
   const eatLowerXOffset = activePose.eatMove ? THREE.MathUtils.lerp(-0.14, 0.16, eatProg) : 0;
@@ -1698,7 +1732,7 @@ function updateAvatarPose(dt) {
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ + tastyUpperZ + politicsUpperZ + crazyUpperZ + kedahUpperZ + sabahUpperZ + pahangUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + tastyUpperZ + schoolUpperZ + politicsUpperZ + crazyUpperZ + kedahUpperZ + sabahUpperZ + pahangUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
     10,
     dt
   );
@@ -1728,7 +1762,7 @@ function updateAvatarPose(dt) {
     );
     bones.rHand.rotation.y = damp(
       bones.rHand.rotation.y,
-      (activePose.rHandY ?? 0) + tastyHandY + noseWaveOffset + lipPointHandY + toothPointHandY + kedahHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset + waterHandYOffset,
+      (activePose.rHandY ?? 0) + tastyHandY + schoolHandY + noseWaveOffset + lipPointHandY + toothPointHandY + kedahHandY + blueShakeYaw + greenShakeYaw + voiceHandYOffset + waterHandYOffset,
       12,
       dt
     );
@@ -1750,7 +1784,7 @@ function updateAvatarPose(dt) {
     bones.lUpperArm.rotation.y = damp(bones.lUpperArm.rotation.y, activePose.lUpperY ?? 0, 10, dt);
     bones.lUpperArm.rotation.z = damp(
       bones.lUpperArm.rotation.z,
-      (activePose.lUpperZ ?? -1.32) - pahangUpperZ - openUpperZDelta - holidayWave,
+      (activePose.lUpperZ ?? -1.32) + schoolUpperZ - pahangUpperZ - openUpperZDelta - holidayWave,
       10,
       dt
     );
@@ -1767,7 +1801,7 @@ function updateAvatarPose(dt) {
   }
   if (bones.lHand) {
     bones.lHand.rotation.x = damp(bones.lHand.rotation.x, activePose.lHandX ?? 0.1, 12, dt);
-    bones.lHand.rotation.y = damp(bones.lHand.rotation.y, activePose.lHandY ?? 0, 12, dt);
+    bones.lHand.rotation.y = damp(bones.lHand.rotation.y, (activePose.lHandY ?? 0) - schoolHandY, 12, dt);
     bones.lHand.rotation.z = damp(bones.lHand.rotation.z, activePose.lHandZ ?? 0, 12, dt);
   }
 
@@ -1879,7 +1913,9 @@ if (SpeechRecognition) {
       return;
     }
 
-    if (transcript.includes("SEDAP") || transcript.includes("LAZAT") || transcript.includes("ENAK") || transcript.includes("YUMMY")) {
+    if (transcript.includes("SEKOLAH") || transcript.includes("KELAS") || transcript.includes("MADRASAH")) {
+      selectSign("SEKOLAH");
+    } else if (transcript.includes("SEDAP") || transcript.includes("LAZAT") || transcript.includes("ENAK") || transcript.includes("YUMMY")) {
       selectSign("SEDAP");
     } else if (transcript.includes("TERIMA KASIH") || transcript.includes("MEKASIH") || transcript.includes("THANK YOU")) {
       selectSign("TERIMA KASIH");
