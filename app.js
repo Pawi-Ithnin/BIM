@@ -55,6 +55,9 @@ const IDLE_POSE = {
   thankYouMove: false,
   tastySweep: false,
   schoolSlide: false,
+  keSweep: false,
+  islamCrescent: false,
+  lawArc: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -116,6 +119,9 @@ const BASE_POSE = {
   thankYouMove: false,
   tastySweep: false,
   schoolSlide: false,
+  keSweep: false,
+  islamCrescent: false,
+  lawArc: false,
   ifBounce: false,
   noWave: false,
   maybeBounce: false,
@@ -332,6 +338,68 @@ const POSES = {
     fingers: [0.35, 0.42, 0.45, 0.48, 0.50],
     lFingers: [0.35, 0.42, 0.45, 0.48, 0.50],
     schoolSlide: true
+  },
+  "KE": {
+    ...BASE_POSE,
+    rUpperX: 0.34,
+    rUpperY: 0.05,
+    rUpperZ: -0.38,
+    rLowerX: 2.28,
+    rLowerY: -2.17,
+    rLowerZ: 0,
+    rHandX: 1.90,
+    rHandY: -0.25,
+    rHandZ: 0.25,
+    lUpperX: 1.15,
+    lUpperY: -0.05,
+    lUpperZ: 0.22,
+    lLowerX: 2.19,
+    lLowerY: 2.36,
+    lLowerZ: 0,
+    lHandX: 1.09,
+    lHandY: -1.09,
+    lHandZ: -0.33,
+    fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    lFingers: [0.85, 0.05, 0.85, 0.85, 0.85],
+    keSweep: true
+  },
+  "ISLAM": {
+    ...BASE_POSE,
+    rUpperX: -0.38,
+    rUpperY: 0.05,
+    rUpperZ: -0.42,
+    rLowerX: 2.48,
+    rLowerY: -1.95,
+    rLowerZ: 0,
+    rHandX: 0.99,
+    rHandY: 0.12,
+    rHandZ: -0.35,
+    fingers: [1.00, 0.13, 1.00, 1.00, 1.00],
+    islamCrescent: true
+  },
+  "HUKUM": {
+    ...BASE_POSE,
+    rUpperX: 2.51,
+    rUpperY: 0.05,
+    rUpperZ: -1.75,
+    rLowerX: 0.65,
+    rLowerY: -1.83,
+    rLowerZ: 0,
+    rHandX: 1.64,
+    rHandY: 0.80,
+    rHandZ: 0.42,
+    lUpperX: 0.05,
+    lUpperY: 0,
+    lUpperZ: -1.32,
+    lLowerX: 0.25,
+    lLowerY: 0,
+    lLowerZ: 0,
+    lHandX: 0.1,
+    lHandY: 0,
+    lHandZ: 0,
+    fingers: [1.00, 1.00, 1.00, 1.00, 1.00],
+    lFingers: [0.3, 0.3, 0.3, 0.3, 0.3],
+    lawArc: false
   },
   "MAKAN": {
     ...BASE_POSE,
@@ -932,6 +1000,17 @@ const SEARCH_ALIASES = {
   MADRASAH: "SEKOLAH",
   KELAS: "SEKOLAH",
   SCHOOL: "SEKOLAH",
+  MENUJU: "KE",
+  "KE ARAH": "KE",
+  HINGGA: "KE",
+  TO: "KE",
+  "AGAMA ISLAM": "ISLAM",
+  MUSLIM: "ISLAM",
+  MUSLIMAH: "ISLAM",
+  HUKUMAN: "HUKUM",
+  "UNDANG-UNDANG": "HUKUM",
+  SYARIAH: "HUKUM",
+  PERATURAN: "HUKUM",
   MAKANAN: "MAKAN",
   SUAP: "MAKAN",
   SARAPAN: "MAKAN",
@@ -1267,49 +1346,31 @@ function getSliderValue(pose, key) {
     const idx = LEFT_FINGER_INDEX[key];
     return Number(pose.lFingers?.[idx] ?? 0.3);
   }
-  if (key === "elbowBend") {
-    return Number(pose.rLowerX ?? 0);
-  }
-  if (key === "palmYaw") {
-    return Number(pose.rHandY ?? 0);
-  }
-  if (key === "lElbowBend") {
-    return Number(pose.lLowerX ?? 0.25);
-  }
-  if (key === "lPalmYaw") {
-    return Number(pose.lHandY ?? 0);
-  }
+  if (key === "elbowBend") return Number(pose.rLowerX ?? 0);
+  if (key === "palmYaw") return Number(pose.rHandY ?? 0);
+  if (key === "lElbowBend") return Number(pose.lLowerX ?? 0.25);
+  if (key === "lPalmYaw") return Number(pose.lHandY ?? 0);
   return Number(pose[key] ?? 0);
 }
 
 function setPoseFromSlider(key, num) {
   if (key in RIGHT_FINGER_INDEX) {
     const idx = RIGHT_FINGER_INDEX[key];
-    if (!Array.isArray(activePose.fingers)) {
-      activePose.fingers = [0.3, 0.3, 0.3, 0.3, 0.3];
-    }
+    if (!Array.isArray(activePose.fingers)) activePose.fingers = [0.3, 0.3, 0.3, 0.3, 0.3];
     activePose.fingers[idx] = num;
     return;
   }
   if (key in LEFT_FINGER_INDEX) {
     const idx = LEFT_FINGER_INDEX[key];
-    if (!Array.isArray(activePose.lFingers)) {
-      activePose.lFingers = [0.3, 0.3, 0.3, 0.3, 0.3];
-    }
+    if (!Array.isArray(activePose.lFingers)) activePose.lFingers = [0.3, 0.3, 0.3, 0.3, 0.3];
     activePose.lFingers[idx] = num;
     return;
   }
-  if (key === "elbowBend") {
-    activePose.rLowerX = num;
-  } else if (key === "palmYaw") {
-    activePose.rHandY = num;
-  } else if (key === "lElbowBend") {
-    activePose.lLowerX = num;
-  } else if (key === "lPalmYaw") {
-    activePose.lHandY = num;
-  } else {
-    activePose[key] = num;
-  }
+  if (key === "elbowBend") activePose.rLowerX = num;
+  else if (key === "palmYaw") activePose.rHandY = num;
+  else if (key === "lElbowBend") activePose.lLowerX = num;
+  else if (key === "lPalmYaw") activePose.lHandY = num;
+  else activePose[key] = num;
 }
 
 function syncSlidersFromPose(pose) {
@@ -1341,10 +1402,7 @@ function setIdlePose() {
 function scheduleIdleReturn() {
   clearIdleTimer();
   if (!adjustPanel.classList.contains("hidden")) return;
-
-  idleTimer = setTimeout(() => {
-    setIdlePose();
-  }, IDLE_DELAY_MS);
+  idleTimer = setTimeout(() => setIdlePose(), IDLE_DELAY_MS);
 }
 
 function selectSign(key) {
@@ -1356,7 +1414,6 @@ function selectSign(key) {
   activePose = clonePose(POSES[key]);
   signBadge.textContent = `ISYARAT: ${key}`;
   syncSlidersFromPose(activePose);
-
   scheduleIdleReturn();
 }
 
@@ -1364,21 +1421,17 @@ function resolveSignFromQuery(rawQuery) {
   const q = rawQuery.trim().toUpperCase();
   if (!q) return null;
   if (POSES[q]) return q;
-  if (SEARCH_ALIASES[q] && POSES[SEARCH_ALIASES[q]]) {
-    return SEARCH_ALIASES[q];
-  }
+  if (SEARCH_ALIASES[q] && POSES[SEARCH_ALIASES[q]]) return SEARCH_ALIASES[q];
   return null;
 }
 
 function getMatchingSigns(rawQuery) {
   const q = rawQuery.trim().toUpperCase();
   if (!q) return SIGN_KEYS;
-
   const directMatches = SIGN_KEYS.filter((key) => key.includes(q));
   const aliasMatches = Object.entries(SEARCH_ALIASES)
     .filter(([alias, target]) => alias.includes(q) && POSES[target] && !directMatches.includes(target))
     .map(([, target]) => target);
-
   return [...directMatches, ...aliasMatches];
 }
 
@@ -1390,7 +1443,6 @@ function hideSearchResults() {
 function renderSearchResults(rawQuery = "") {
   const q = rawQuery.trim();
   clearSearchBtn.classList.toggle("hidden", q.length === 0);
-
   const matches = getMatchingSigns(q);
   searchResultsEl.innerHTML = "";
 
@@ -1422,22 +1474,13 @@ function renderSearchResults(rawQuery = "") {
   searchResultsEl.classList.remove("hidden");
 }
 
-searchInput.addEventListener("focus", () => {
-  renderSearchResults(searchInput.value);
-});
-
-searchInput.addEventListener("click", () => {
-  renderSearchResults(searchInput.value);
-});
-
+searchInput.addEventListener("focus", () => renderSearchResults(searchInput.value));
+searchInput.addEventListener("click", () => renderSearchResults(searchInput.value));
 searchInput.addEventListener("input", () => {
   const val = searchInput.value;
   renderSearchResults(val);
-
   const exactKey = resolveSignFromQuery(val);
-  if (exactKey) {
-    selectSign(exactKey);
-  }
+  if (exactKey) selectSign(exactKey);
 });
 
 searchInput.addEventListener("keydown", (e) => {
@@ -1459,9 +1502,7 @@ searchInput.addEventListener("keydown", (e) => {
 });
 
 document.addEventListener("click", (e) => {
-  if (!e.target.closest(".search-wrap")) {
-    hideSearchResults();
-  }
+  if (!e.target.closest(".search-wrap")) hideSearchResults();
 });
 
 clearSearchBtn.addEventListener("click", () => {
@@ -1494,9 +1535,8 @@ toggleAdjustBtn.addEventListener("click", () => {
 });
 
 resetPoseBtn.addEventListener("click", () => {
-  if (activeSign === "TIADA") {
-    setIdlePose();
-  } else {
+  if (activeSign === "TIADA") setIdlePose();
+  else {
     activePose = clonePose(POSES[activeSign]);
     syncSlidersFromPose(activePose);
   }
@@ -1621,9 +1661,7 @@ function updateAvatarPose(dt) {
 
   const blueShakeYaw = activePose.blueShake ? Math.sin(elapsed * 11) * 0.18 : 0;
   const blueShakeRoll = activePose.blueShake ? Math.sin(elapsed * 11) * 0.10 : 0;
-
   const yellowShakePitch = activePose.yellowShake ? Math.sin(elapsed * 8.5) * 0.24 : 0;
-
   const greenShakeYaw = activePose.greenShake ? Math.sin(elapsed * 10.5) * 0.18 : 0;
   const greenShakeRoll = activePose.greenShake ? Math.sin(elapsed * 10.5) * 0.10 : 0;
 
@@ -1645,13 +1683,25 @@ function updateAvatarPose(dt) {
   const schoolUpperZ = activePose.schoolSlide ? schoolWave * 0.24 : 0;
   const schoolHandY = activePose.schoolSlide ? schoolWave * 0.22 : 0;
 
+  const keProg = activePose.keSweep ? (Math.sin(elapsed * 3.4) + 1) * 0.5 : 0;
+  const keUpperZ = activePose.keSweep ? THREE.MathUtils.lerp(-0.18, 0.14, keProg) : 0;
+  const keLowerY = activePose.keSweep ? THREE.MathUtils.lerp(-0.10, 0.08, keProg) : 0;
+
+  const islamWave = activePose.islamCrescent ? Math.sin(elapsed * 3.6) : 0;
+  const islamHandZ = activePose.islamCrescent ? islamWave * 0.10 : 0;
+  const islamUpperZ = activePose.islamCrescent ? islamWave * 0.05 : 0;
+
+  const lawProg = activePose.lawArc ? (Math.sin(elapsed * 2.8) + 1) * 0.5 : 0;
+  const lawLUpperX = activePose.lawArc ? THREE.MathUtils.lerp(0.0, 0.04, lawProg) : 0;
+  const lawLUpperZ = activePose.lawArc ? THREE.MathUtils.lerp(0.0, -0.06, lawProg) : 0;
+  const lawLHandZ = 0;
+
   const eatProg = activePose.eatMove ? (Math.sin(elapsed * 3.6) + 1) * 0.5 : 0;
   const eatUpperXOffset = activePose.eatMove ? THREE.MathUtils.lerp(0.16, -0.14, eatProg) : 0;
   const eatLowerXOffset = activePose.eatMove ? THREE.MathUtils.lerp(-0.14, 0.16, eatProg) : 0;
 
   const politicsUpperX = activePose.politicsCircle ? Math.sin(elapsed * 4.5) * 0.08 : 0;
   const politicsUpperZ = activePose.politicsCircle ? Math.cos(elapsed * 4.5) * 0.08 : 0;
-
   const crazyUpperX = activePose.crazyCircle ? Math.sin(elapsed * 5.2) * 0.09 : 0;
   const crazyUpperZ = activePose.crazyCircle ? Math.cos(elapsed * 5.2) * 0.09 : 0;
 
@@ -1732,7 +1782,7 @@ function updateAvatarPose(dt) {
   bones.rUpperArm.rotation.y = damp(bones.rUpperArm.rotation.y, activePose.rUpperY ?? 0, 10, dt);
   bones.rUpperArm.rotation.z = damp(
     bones.rUpperArm.rotation.z,
-    (activePose.rUpperZ ?? 0) + fastingUpperZ + tastyUpperZ + schoolUpperZ + politicsUpperZ + crazyUpperZ + kedahUpperZ + sabahUpperZ + pahangUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
+    (activePose.rUpperZ ?? 0) + fastingUpperZ + tastyUpperZ + schoolUpperZ + keUpperZ + islamUpperZ + politicsUpperZ + crazyUpperZ + kedahUpperZ + sabahUpperZ + pahangUpperZ + noUpperZOffset + openUpperZDelta + holidayWave + voiceUpperZOffset + waterUpperZOffset,
     10,
     dt
   );
@@ -1746,7 +1796,7 @@ function updateAvatarPose(dt) {
     );
     bones.rLowerArm.rotation.y = damp(
       bones.rLowerArm.rotation.y,
-      (activePose.rLowerY ?? 0) + noLowerYOffset + waterLowerYOffset,
+      (activePose.rLowerY ?? 0) + keLowerY + noLowerYOffset + waterLowerYOffset,
       10,
       dt
     );
@@ -1768,7 +1818,7 @@ function updateAvatarPose(dt) {
     );
     bones.rHand.rotation.z = damp(
       bones.rHand.rotation.z,
-      (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ + melakaHandZ + blueShakeRoll + greenShakeRoll,
+      (activePose.rHandZ ?? 0) + waveOffset + chinRubHandZ + islamHandZ + melakaHandZ + blueShakeRoll + greenShakeRoll,
       12,
       dt
     );
@@ -1777,14 +1827,14 @@ function updateAvatarPose(dt) {
   if (bones.lUpperArm) {
     bones.lUpperArm.rotation.x = damp(
       bones.lUpperArm.rotation.x,
-      (activePose.lUpperX ?? 0.05) + pahangUpperX + todayDownOffset + ifUpDownOffset,
+      (activePose.lUpperX ?? 0.05) + pahangUpperX + todayDownOffset + ifUpDownOffset + lawLUpperX,
       10,
       dt
     );
     bones.lUpperArm.rotation.y = damp(bones.lUpperArm.rotation.y, activePose.lUpperY ?? 0, 10, dt);
     bones.lUpperArm.rotation.z = damp(
       bones.lUpperArm.rotation.z,
-      (activePose.lUpperZ ?? -1.32) + schoolUpperZ - pahangUpperZ - openUpperZDelta - holidayWave,
+      (activePose.lUpperZ ?? -1.32) + schoolUpperZ - pahangUpperZ - openUpperZDelta - holidayWave + lawLUpperZ,
       10,
       dt
     );
@@ -1802,7 +1852,7 @@ function updateAvatarPose(dt) {
   if (bones.lHand) {
     bones.lHand.rotation.x = damp(bones.lHand.rotation.x, activePose.lHandX ?? 0.1, 12, dt);
     bones.lHand.rotation.y = damp(bones.lHand.rotation.y, (activePose.lHandY ?? 0) - schoolHandY, 12, dt);
-    bones.lHand.rotation.z = damp(bones.lHand.rotation.z, activePose.lHandZ ?? 0, 12, dt);
+    bones.lHand.rotation.z = damp(bones.lHand.rotation.z, (activePose.lHandZ ?? 0) + lawLHandZ, 12, dt);
   }
 
   const melakaFingerCurl = activePose.melakaWave
@@ -1852,14 +1902,10 @@ loader.load(
       return;
     }
 
-    if (VRMUtils.rotateVRM0) {
-      VRMUtils.rotateVRM0(vrm);
-    }
+    if (VRMUtils.rotateVRM0) VRMUtils.rotateVRM0(vrm);
 
     vrm.scene.traverse((obj) => {
-      if (obj.isMesh) {
-        obj.frustumCulled = false;
-      }
+      if (obj.isMesh) obj.frustumCulled = false;
     });
 
     vrm.scene.position.set(0, 0, 0);
@@ -1891,154 +1937,231 @@ loader.load(
   }
 );
 
-window.addEventListener("resize", () => {
-  applyCameraFit(currentVrm);
-});
+window.addEventListener("resize", () => applyCameraFit(currentVrm));
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isListening = false;
+let restartTimer = null;
+let recSessionId = 0;
+let consecutiveEmptyEnds = 0;
+let lastFinalText = "";
+let lastFinalAt = 0;
 
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
-  recognition.lang = "ms-MY";
-  recognition.continuous = true;
-  recognition.interimResults = false;
+const VOICE_PHRASES = [
+  { sign: "TERIMA KASIH", terms: ["TERIMA KASIH", "MEKASIH", "THANK YOU"] },
+  { sign: "BUKA PUASA", terms: ["BUKA PUASA", "SUNGKAI", "BERBUKA"] },
+  { sign: "HARI INI", terms: ["HARI INI"] },
+  { sign: "SEKOLAH", terms: ["SEKOLAH", "KELAS", "MADRASAH"] },
+  { sign: "KE", terms: ["MENUJU", "KE ARAH", "HINGGA", "KE"] },
+  { sign: "ISLAM", terms: ["ISLAM", "MUSLIM", "MUSLIMAH"] },
+  { sign: "HUKUM", terms: ["HUKUM", "HUKUMAN", "UNDANG-UNDANG", "SYARIAH", "PERATURAN"] },
+  { sign: "SEDAP", terms: ["SEDAP", "LAZAT", "ENAK", "YUMMY"] },
+  { sign: "SAYA", terms: ["SAYA"] },
+  { sign: "AWAK", terms: ["AWAK", "ANDA"] },
+  { sign: "DIA", terms: ["DIA"] },
+  { sign: "BAPA", terms: ["BAPA", "AYAH"] },
+  { sign: "IBU", terms: ["IBU", "MAK"] },
+  { sign: "PEREMPUAN", terms: ["PEREMPUAN", "WANITA"] },
+  { sign: "AGONG", terms: ["AGONG"] },
+  { sign: "BUSUK", terms: ["BUSUK", "BAU"] },
+  { sign: "BIBIR", terms: ["BIBIR"] },
+  { sign: "BUKA", terms: ["BUKA", "TERBUKA"] },
+  { sign: "MAKAN", terms: ["MAKAN", "MAKANAN", "SUAP", "SARAPAN"] },
+  { sign: "POLITIK", terms: ["POLITIK", "BERPOLITIK", "PARTI", "KERAJAAN", "PARLIMEN"] },
+  { sign: "GILA", terms: ["GILA", "EDAN", "TERGILA-GILA", "SAKIT OTAK"] },
+  { sign: "MELAKA", terms: ["MELAKA", "MALACCA"] },
+  { sign: "SELANGOR", terms: ["SELANGOR", "SHAH ALAM"] },
+  { sign: "PERAK", terms: ["PERAK", "IPOH"] },
+  { sign: "KEDAH", terms: ["KEDAH", "ALOR SETAR"] },
+  { sign: "SABAH", terms: ["SABAH", "KOTA KINABALU"] },
+  { sign: "PAHANG", terms: ["PAHANG", "KUANTAN"] },
+  { sign: "PERLIS", terms: ["PERLIS", "KANGAR"] },
+  { sign: "CUTI", terms: ["CUTI", "BERCUTI", "REHAT"] },
+  { sign: "WAJIB", terms: ["WAJIB", "FARDHU", "MESTI", "PERLU"] },
+  { sign: "WAKTU", terms: ["WAKTU", "MASA", "JAM", "TEMPOH"] },
+  { sign: "SUARA", terms: ["SUARA", "BUNYI", "CAKAP", "SEBUT", "KATA"] },
+  { sign: "AIR", terms: ["AIR", "MINUM"] },
+  { sign: "CERAMAH", terms: ["CERAMAH", "SYARAHAN", "UCAPAN", "KULIAH", "TAZKIRAH"] },
+  { sign: "PUASA", terms: ["PUASA"] },
+  { sign: "NIAT", terms: ["NIAT", "BERNIAT"] },
+  { sign: "KALAU", terms: ["KALAU", "JIKA", "SEKIRANYA"] },
+  { sign: "TIDAK", terms: ["TIDAK", "BUKAN", "TAK"] },
+  { sign: "MUNGKIN", terms: ["MUNGKIN", "BARANGKALI", "MUNGKINKAH"] },
+  { sign: "LEBIH", terms: ["LEBIH", "BERTAMBAH", "TAMBAH", "LAGI"] },
+  { sign: "DADA", terms: ["DADA"] },
+  { sign: "GIGI", terms: ["GIGI"] },
+  { sign: "HIDUNG", terms: ["HIDUNG"] },
+  { sign: "BIRU", terms: ["BIRU"] },
+  { sign: "KUNING", terms: ["KUNING"] },
+  { sign: "HIJAU", terms: ["HIJAU"] },
+  { sign: "MERDEKA", terms: ["MERDEKA"] }
+];
 
-  recognition.onresult = (event) => {
-    const last = event.results[event.results.length - 1];
-    const transcript = (last[0]?.transcript || "").trim().toUpperCase();
-    if (!transcript) {
-      setIdlePose();
-      return;
+function normalizeTranscript(raw) {
+  return raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function matchVoiceSign(transcript) {
+  const exact = resolveSignFromQuery(transcript);
+  if (exact) return exact;
+
+  for (const entry of VOICE_PHRASES) {
+    for (const term of entry.terms) {
+      if (term === "KE") {
+        if (/\bKE\b/.test(transcript)) return entry.sign;
+      } else if (transcript.includes(term)) {
+        return entry.sign;
+      }
     }
+  }
 
-    if (transcript.includes("SEKOLAH") || transcript.includes("KELAS") || transcript.includes("MADRASAH")) {
-      selectSign("SEKOLAH");
-    } else if (transcript.includes("SEDAP") || transcript.includes("LAZAT") || transcript.includes("ENAK") || transcript.includes("YUMMY")) {
-      selectSign("SEDAP");
-    } else if (transcript.includes("TERIMA KASIH") || transcript.includes("MEKASIH") || transcript.includes("THANK YOU")) {
-      selectSign("TERIMA KASIH");
-    } else if (transcript.includes("SAYA")) {
-      selectSign("SAYA");
-    } else if (transcript.includes("AWAK") || transcript.includes("ANDA")) {
-      selectSign("AWAK");
-    } else if (transcript.includes("DIA")) {
-      selectSign("DIA");
-    } else if (transcript.includes("BAPA") || transcript.includes("AYAH")) {
-      selectSign("BAPA");
-    } else if (transcript.includes("IBU") || transcript.includes("MAK")) {
-      selectSign("IBU");
-    } else if (transcript.includes("PEREMPUAN") || transcript.includes("WANITA")) {
-      selectSign("PEREMPUAN");
-    } else if (transcript.includes("AGONG")) {
-      selectSign("AGONG");
-    } else if (transcript.includes("BUSUK")) {
-      selectSign("BUSUK");
-    } else if (transcript.includes("BIBIR")) {
-      selectSign("BIBIR");
-    } else if (transcript.includes("BUKA PUASA") || transcript.includes("SUNGKAI") || transcript.includes("BERBUKA")) {
-      selectSign("BUKA PUASA");
-    } else if (transcript.includes("BUKA") || transcript.includes("TERBUKA")) {
-      selectSign("BUKA");
-    } else if (transcript.includes("MAKAN") || transcript.includes("MAKANAN") || transcript.includes("SUAP") || transcript.includes("SARAPAN")) {
-      selectSign("MAKAN");
-    } else if (transcript.includes("POLITIK") || transcript.includes("BERPOLITIK") || transcript.includes("PARTI") || transcript.includes("KERAJAAN") || transcript.includes("PARLIMEN")) {
-      selectSign("POLITIK");
-    } else if (transcript.includes("GILA") || transcript.includes("EDAN") || transcript.includes("TERGILA-GILA") || transcript.includes("SAKIT OTAK")) {
-      selectSign("GILA");
-    } else if (transcript.includes("MELAKA") || transcript.includes("MALACCA")) {
-      selectSign("MELAKA");
-    } else if (transcript.includes("SELANGOR") || transcript.includes("SHAH ALAM")) {
-      selectSign("SELANGOR");
-    } else if (transcript.includes("PERAK") || transcript.includes("IPOH")) {
-      selectSign("PERAK");
-    } else if (transcript.includes("KEDAH") || transcript.includes("ALOR SETAR")) {
-      selectSign("KEDAH");
-    } else if (transcript.includes("SABAH") || transcript.includes("KOTA KINABALU")) {
-      selectSign("SABAH");
-    } else if (transcript.includes("PAHANG") || transcript.includes("KUANTAN")) {
-      selectSign("PAHANG");
-    } else if (transcript.includes("PERLIS") || transcript.includes("KANGAR")) {
-      selectSign("PERLIS");
-    } else if (transcript.includes("CUTI") || transcript.includes("BERCUTI") || transcript.includes("REHAT")) {
-      selectSign("CUTI");
-    } else if (transcript.includes("WAJIB") || transcript.includes("FARDHU") || transcript.includes("MESTI") || transcript.includes("PERLU")) {
-      selectSign("WAJIB");
-    } else if (transcript.includes("WAKTU") || transcript.includes("MASA") || transcript.includes("JAM") || transcript.includes("TEMPOH")) {
-      selectSign("WAKTU");
-    } else if (transcript.includes("SUARA") || transcript.includes("BUNYI") || transcript.includes("CAKAP") || transcript.includes("SEBUT") || transcript.includes("KATA")) {
-      selectSign("SUARA");
-    } else if (transcript.includes("AIR") || transcript.includes("MINUM")) {
-      selectSign("AIR");
-    } else if (transcript.includes("CERAMAH") || transcript.includes("SYARAHAN") || transcript.includes("UCAPAN") || transcript.includes("KULIAH") || transcript.includes("TAZKIRAH")) {
-      selectSign("CERAMAH");
-    } else if (transcript.includes("PUASA")) {
-      selectSign("PUASA");
-    } else if (transcript.includes("NIAT") || transcript.includes("BERNIAT")) {
-      selectSign("NIAT");
-    } else if (transcript.includes("KALAU") || transcript.includes("JIKA") || transcript.includes("SEKIRANYA")) {
-      selectSign("KALAU");
-    } else if (transcript.includes("TIDAK") || transcript.includes("BUKAN") || transcript.includes("TAK")) {
-      selectSign("TIDAK");
-    } else if (transcript.includes("MUNGKIN") || transcript.includes("BARANGKALI") || transcript.includes("MUNGKINKAH")) {
-      selectSign("MUNGKIN");
-    } else if (transcript.includes("LEBIH") || transcript.includes("BERTAMBAH") || transcript.includes("TAMBAH") || transcript.includes("LAGI")) {
-      selectSign("LEBIH");
-    } else if (transcript.includes("DADA")) {
-      selectSign("DADA");
-    } else if (transcript.includes("GIGI")) {
-      selectSign("GIGI");
-    } else if (transcript.includes("HIDUNG")) {
-      selectSign("HIDUNG");
-    } else if (transcript.includes("HARI INI")) {
-      selectSign("HARI INI");
-    } else if (transcript.includes("BIRU")) {
-      selectSign("BIRU");
-    } else if (transcript.includes("KUNING")) {
-      selectSign("KUNING");
-    } else if (transcript.includes("HIJAU")) {
-      selectSign("HIJAU");
-    } else if (transcript.includes("MERDEKA")) {
-      selectSign("MERDEKA");
-    } else {
-      const numMatch = transcript.match(/\b(10|[1-9])\b/);
-      if (numMatch && POSES[numMatch[1]]) {
-        selectSign(numMatch[1]);
-      } else {
-        setIdlePose();
+  const numMatch = transcript.match(/\b(10|[1-9])\b/);
+  if (numMatch && POSES[numMatch[1]]) return numMatch[1];
+
+  return null;
+}
+
+function stopRecognitionSafely() {
+  recSessionId += 1;
+  consecutiveEmptyEnds = 0;
+  if (restartTimer) {
+    clearTimeout(restartTimer);
+    restartTimer = null;
+  }
+  const current = recognition;
+  recognition = null;
+  if (current) {
+    current.onstart = null;
+    current.onresult = null;
+    current.onerror = null;
+    current.onend = null;
+    try { current.stop(); } catch {}
+  }
+}
+
+function startRecognitionSession(sessionId) {
+  if (!isListening || sessionId !== recSessionId || !SpeechRecognition) return;
+
+  const rec = new SpeechRecognition();
+  recognition = rec;
+  rec.lang = "ms-MY";
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+
+  let sessionHadResult = false;
+
+  rec.onstart = () => {
+    if (sessionId !== recSessionId) return;
+    setStatus(`Mic aktif (sesi #${sessionId}) — sebut isyarat...`);
+  };
+
+  rec.onresult = (event) => {
+    if (sessionId !== recSessionId) return;
+    sessionHadResult = true;
+    consecutiveEmptyEnds = 0;
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const res = event.results[i];
+      const transcript = normalizeTranscript(res[0]?.transcript || "");
+      if (!transcript) continue;
+
+      if (searchInput) searchInput.value = transcript;
+      if (clearSearchBtn) clearSearchBtn.classList.remove("hidden");
+
+      const matched = matchVoiceSign(transcript);
+      const now = Date.now();
+
+      if (matched) {
+        const isDuplicateFinal = res.isFinal && transcript === lastFinalText && now - lastFinalAt < 900;
+        if (!isDuplicateFinal) {
+          selectSign(matched);
+          if (res.isFinal) {
+            lastFinalText = transcript;
+            lastFinalAt = now;
+          }
+        }
+        setStatus(`Didengar: "${transcript}" → ${matched}`);
+      } else if (res.isFinal) {
+        lastFinalText = transcript;
+        lastFinalAt = now;
+        setStatus(`Didengar: "${transcript}" (tiada isyarat padan)`);
       }
     }
   };
 
-  recognition.onend = () => {
-    if (isListening) {
-      try {
-        recognition.start();
-      } catch {}
+  rec.onerror = (event) => {
+    if (sessionId !== recSessionId) return;
+    const err = event?.error || "unknown";
+    console.warn(`[Voice #${sessionId} error]`, err);
+
+    if (err === "not-allowed" || err === "service-not-allowed") {
+      isListening = false;
+      stopRecognitionSafely();
+      voiceBtn.classList.remove("listening");
+      voiceBtn.textContent = "Mula Dengar Suara";
+      setStatus("Akses mikrofon disekat — semak kebenaran browser.");
+    } else if (err === "no-speech") {
+      setStatus("Tiada suara dikesan — menyambung semula...");
     } else {
-      setIdlePose();
+      setStatus(`Ralat suara (${err}) — reset sesi...`);
     }
   };
+
+  rec.onend = () => {
+    if (sessionId !== recSessionId) return;
+    if (!isListening) {
+      setIdlePose();
+      setStatus("Mikrofon dihentikan.");
+      return;
+    }
+
+    if (!sessionHadResult) consecutiveEmptyEnds += 1;
+
+    const delay = Math.min(2200, 350 + consecutiveEmptyEnds * 450);
+    console.info(`[Voice #${sessionId} end] hadResult=${sessionHadResult}, retryIn=${delay}ms`);
+
+    restartTimer = setTimeout(() => {
+      if (!isListening || sessionId !== recSessionId) return;
+      recSessionId += 1;
+      startRecognitionSession(recSessionId);
+    }, delay);
+  };
+
+  try {
+    rec.start();
+  } catch (err) {
+    console.warn(`[Voice #${sessionId} start failed]`, err);
+    setStatus("Mic sangkut — klik Berhenti lalu Mula semula.");
+  }
 }
 
 voiceBtn.addEventListener("click", () => {
-  if (!recognition) {
+  if (!SpeechRecognition) {
     setStatus("Browser tidak sokong suara.");
     return;
   }
+
   isListening = !isListening;
   voiceBtn.classList.toggle("listening", isListening);
   voiceBtn.textContent = isListening ? "Berhenti Dengar Suara" : "Mula Dengar Suara";
 
-  try {
-    if (isListening) {
-      recognition.start();
-    } else {
-      recognition.stop();
-      setIdlePose();
-    }
-  } catch {}
+  if (isListening) {
+    lastFinalText = "";
+    lastFinalAt = 0;
+    stopRecognitionSafely();
+    isListening = true;
+    recSessionId += 1;
+    startRecognitionSession(recSessionId);
+  } else {
+    stopRecognitionSafely();
+    setIdlePose();
+  }
 });
 
 setIdlePose();
