@@ -547,6 +547,34 @@ function applyPose(vrm, dt) {
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
 let listening = false;
+let lastSpokenSign = "";
+let lastSpokenAt = 0;
+let finalTranscriptBuffer = "";
+
+function extractSignFromText(clean) {
+  const ordered = [
+    ["SEPULUH", /\b(SEPULUH|10)\b/], ["SEMBILAN", /\b(SEMBILAN|9)\b/],
+    ["LAPAN", /\b(LAPAN|8)\b/], ["TUJUH", /\b(TUJUH|7)\b/],
+    ["ENAM", /\b(ENAM|6)\b/], ["LIMA", /\b(LIMA|5)\b/],
+    ["EMPAT", /\b(EMPAT|4)\b/], ["TIGA", /\b(TIGA|3)\b/],
+    ["DUA", /\b(DUA|2)\b/], ["SATU", /\b(SATU|1)\b/],
+    ["BOLEH", /\b(BOLEH|DAPAT|BISA)\b/],
+    ["KITA", /\b(KITA|KAMI)\b/], ["AWAK", /\b(AWAK|ANDA)\b/],
+    ["DIA", /\b(DIA|BELIAU)\b/], ["DADA", /\bDADA\b/],
+    ["MATA", /\bMATA\b/], ["SAYA", /\bSAYA\b/]
+  ];
+  const hit = ordered.find(([, re]) => re.test(clean));
+  return hit ? hit[0] : null;
+}
+
+function triggerVoiceSign(sign) {
+  if (!sign) return;
+  const now = Date.now();
+  if (sign === lastSpokenSign && now - lastSpokenAt < 900) return;
+  lastSpokenSign = sign;
+  lastSpokenAt = now;
+  setSign(sign, true);
+}
 
 voiceBtn.addEventListener("click", () => {
   if (!SpeechRec) {
@@ -559,48 +587,84 @@ voiceBtn.addEventListener("click", () => {
     rec.lang = "ms-MY";
     rec.continuous = true;
     rec.interimResults = true;
-    rec.onresult = (event) => {
-      let text = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        text += event.results[i][0].transcript;
-      }
-      const clean = text.trim().toUpperCase();
-      if (!clean) return;
-      searchInput.value = clean;
-      clearSearch.classList.remove("hidden");
-      statusEl.textContent = `Didengar: "${clean}"`;
+    rec.maxAlternatives = 1;
 
-      const ordered = [
-        ["SEPULUH", /\b(SEPULUH|10)\b/], ["SEMBILAN", /\b(SEMBILAN|9)\b/],
-        ["LAPAN", /\b(LAPAN|8)\b/], ["TUJUH", /\b(TUJUH|7)\b/],
-        ["ENAM", /\b(ENAM|6)\b/], ["LIMA", /\b(LIMA|5)\b/],
-        ["EMPAT", /\b(EMPAT|4)\b/], ["TIGA", /\b(TIGA|3)\b/],
-        ["DUA", /\b(DUA|2)\b/], ["SATU", /\b(SATU|1)\b/],
-        ["BOLEH", /\b(BOLEH|DAPAT|BISA)\b/],
-        ["KITA", /\b(KITA|KAMI)\b/], ["AWAK", /\b(AWAK|ANDA)\b/],
-        ["DIA", /\b(DIA|BELIAU)\b/], ["DADA", /\bDADA\b/],
-        ["MATA", /\bMATA\b/], ["SAYA", /\bSAYA\b/]
-      ];
-      const hit = ordered.find(([, re]) => re.test(clean));
-      if (hit) setSign(hit[0], true);
+    rec.onstart = () => {
+      statusEl.textContent = "Mic aktif (ms-MY) — sila bercakap...";
     };
-    rec.onend = () => {
-      if (listening) {
-        try { rec.start(); } catch (_) { listening = false; }
+
+    rec.onerror = (event) => {
+      if (event.error === "no-speech") {
+        statusEl.textContent = "Tiada suara dikesan, menunggu...";
+        return;
       }
+      if (event.error === "aborted") return;
+      statusEl.textContent = `Ralat mic: ${event.error}`;
+    };
+
+    rec.onresult = (event) => {
+      let interimText = "";
+      let newFinalText = "";
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const res = event.results[i];
+        const transcript = res[0]?.transcript || "";
+        if (res.isFinal) {
+          newFinalText += ` ${transcript}`;
+        } else {
+          interimText += ` ${transcript}`;
+        }
+      }
+
+      if (newFinalText.trim()) {
+        finalTranscriptBuffer = `${finalTranscriptBuffer} ${newFinalText}`.trim();
+      }
+
+      const displayText = (interimText.trim() || finalTranscriptBuffer).toUpperCase();
+      if (!displayText) return;
+
+      searchInput.value = displayText;
+      clearSearch.classList.remove("hidden");
+      statusEl.textContent = `Didengar: "${displayText}"`;
+
+      const words = displayText.split(/\s+/);
+      const tailText = words.slice(-4).join(" ");
+      const sign = extractSignFromText(tailText) || extractSignFromText(displayText);
+      triggerVoiceSign(sign);
+    };
+
+    rec.onend = () => {
+      if (!listening) return;
+      setTimeout(() => {
+        if (!listening) return;
+        try {
+          rec.start();
+        } catch (_) {
+          listening = false;
+          voiceBtn.classList.remove("listening");
+          voiceBtn.textContent = "Mula Dengar Suara (ms-MY)";
+        }
+      }, 250);
     };
   }
 
   if (!listening) {
     listening = true;
+    finalTranscriptBuffer = "";
+    lastSpokenSign = "";
+    lastSpokenAt = 0;
     voiceBtn.classList.add("listening");
     voiceBtn.textContent = "Henti Dengar Suara";
-    try { rec.start(); } catch (_) {}
+    try {
+      rec.start();
+    } catch (_) {}
   } else {
     listening = false;
     voiceBtn.classList.remove("listening");
     voiceBtn.textContent = "Mula Dengar Suara (ms-MY)";
-    try { rec.stop(); } catch (_) {}
+    try {
+      rec.stop();
+    } catch (_) {}
     setSign("IDLE", false);
   }
 });
