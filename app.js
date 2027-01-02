@@ -30,7 +30,14 @@ const POSES = {
     dengarCup: false,
     suaraArc: false,
     adaPulse: false,
-    surauLift: false
+    surauLift: false,
+    tengokPoint: false,
+    keMeet: false,
+    bilaSpin: false,
+    selangorTap: false,
+    kelantanRise: false,
+    perlisSweep: false,
+    sabahThrust: false
   },
   SATU: {
     rUpper: [0.7, 0, -0.03],
@@ -39,7 +46,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.0, 0.0, 0.95, 0.95, 0.95],
     thumbExtra: [1.6, 1.2],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   DUA: {
     rUpper: [0.7, 0, -0.03],
@@ -48,7 +55,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [1.15, 0.0, 0.0, 0.95, 0.95],
     thumbExtra: [0.35, 0.2],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   TIGA: {
     rUpper: [0.7, 0, -0.03],
@@ -57,7 +64,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.05, 0.0, 0.0, 0.95, 0.95],
     thumbExtra: [-0.25, 0.0],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   EMPAT: {
     rUpper: [0.7, 0, -0.03],
@@ -66,7 +73,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [1.15, 0.0, 0.0, 0.0, 0.0],
     thumbExtra: [0.35, 0.2],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   LIMA: {
     rUpper: [0.7, 0, -0.03],
@@ -75,7 +82,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.0, 0.0, 0.0, 0.0, 0.0],
     thumbExtra: [-0.35, -0.1],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   ENAM: {
     rUpper: [0.7, 0, -0.03],
@@ -84,7 +91,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.3, 0.0, 0.0, 0.0, 0.92],
     thumbExtra: [1.47, 0.15],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   TUJUH: {
     rUpper: [0.7, 0, -0.03],
@@ -93,7 +100,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [1.5, 0.0, 0.0, 0.92, 0.0],
     thumbExtra: [1.6, -1.2],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   LAPAN: {
     rUpper: [0.7, 0, -0.03],
@@ -102,7 +109,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [1.05, 0.0, 0.92, 0.0, 0.0],
     thumbExtra: [0.3, 0.15],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   SEMBILAN: {
     rUpper: [0.7, 0, -0.03],
@@ -111,7 +118,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [1.05, 0.92, 0.0, 0.0, 0.0],
     thumbExtra: [0.3, 0.15],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   SEPULUH: {
     rUpper: [0.7, 0, -0.03],
@@ -120,7 +127,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [1.35, 0.95, 0.95, 0.95, 1.0],
     thumbExtra: [0.55, 1.2],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: true, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: true, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   BOLEH: {
     rUpper: [1.74, 0, -0.84],
@@ -133,7 +140,7 @@ const POSES = {
     thumbExtra: [1.6, -0.88],
     lFingers: [1.8, 1.65, 1.65, 1.65, 1.65],
     lThumbExtra: [1.6, -0.88],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: true, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: true, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   ADA: {
     rUpper: [1.66, 0, -0.69],
@@ -146,20 +153,91 @@ const POSES = {
     thumbExtra: [1.6, 1.2],
     lFingers: [0.03, 1.65, 1.65, 1.65, 1.65],
     lThumbExtra: [1.6, 1.2],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: true, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: true, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   SURAU: {
-    rUpper: [1.15, 0, -0.68],
-    rLower: [1.95, -1.55, 0],
-    rHand: [0.25, 0.45, 0.08],
-    lUpper: [1.15, 0, 0.68],
-    lLower: [1.95, 1.55, 0],
-    lHand: [0.25, -0.45, -0.08],
-    fingers: [1.55, 1.65, 1.65, 1.65, 1.65],
+    rUpper: [1.77, 0, -0.92],
+    rLower: [1.95, -1.46, 0],
+    rHand: [0.27, 0.66, 1.62],
+    lUpper: [1.77, 0, 0.92],
+    lLower: [1.95, 1.46, 0],
+    lHand: [0.27, -0.66, -1.62],
+    fingers: [0.0, 1.65, 1.65, 1.65, 1.65],
     thumbExtra: [1.1, 0.65],
-    lFingers: [1.55, 1.65, 1.65, 1.65, 1.65],
+    lFingers: [0.0, 1.65, 1.65, 1.65, 1.65],
     lThumbExtra: [1.1, 0.65],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: true
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: true, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
+  },
+  TENGOK: {
+    rUpper: [1.16, 0, -0.8],
+    rLower: [2.04, -1.53, 0],
+    rHand: [-0.69, -1.69, 0.31],
+    ...IDLE_LEFT_ARM,
+    fingers: [0.07, 0.0, 0.0, 1.65, 1.65],
+    thumbExtra: [1.6, 1.2],
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: true, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
+  },
+  KE: {
+    rUpper: [1.42, 0, -0.78],
+    rLower: [1.72, -1.55, 0],
+    rHand: [0.15, -1.35, 0.45],
+    lUpper: [1.43, 0, 0.7],
+    lLower: [1.92, 1.42, 0],
+    lHand: [0.22, 1.16, -1.57],
+    fingers: [1.15, 0.0, 1.65, 1.65, 1.65],
+    thumbExtra: [0.4, 0.2],
+    lFingers: [1.8, 0.0, 1.65, 1.65, 1.65],
+    lThumbExtra: [1.6, -1.2],
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: true, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
+  },
+  BILA: {
+    rUpper: [0.5, 0, -1.07],
+    rLower: [1.77, -1.55, 0],
+    rHand: [1.43, -1.35, 0.45],
+    lUpper: [1.47, 0, 1.04],
+    lLower: [1.92, 1.42, 0],
+    lHand: [0.22, 1.16, -1.57],
+    fingers: [1.15, 0.0, 1.65, 1.65, 1.65],
+    thumbExtra: [0.4, 0.2],
+    lFingers: [1.8, 0.0, 1.65, 1.65, 1.65],
+    lThumbExtra: [1.6, -1.2],
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: true, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
+  },
+  SELANGOR: {
+    rUpper: [-0.23, 0, -0.8],
+    rLower: [2.15, -1.65, 0],
+    rHand: [-2.03, -0.35, 0.22],
+    ...IDLE_LEFT_ARM,
+    fingers: [0.75, 0.72, 0.78, 0.82, 0.85],
+    thumbExtra: [0.45, 0.2],
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
+  },
+  KELANTAN: {
+    rUpper: [0.97, 0, -1.23],
+    rLower: [2.12, -1.0, 0],
+    rHand: [-1.8, -1.45, 0.2],
+    ...IDLE_LEFT_ARM,
+    fingers: [1.15, 0.0, 0.0, 1.65, 1.65],
+    thumbExtra: [0.4, 0.2],
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: true, perlisSweep: false, sabahThrust: false
+  },
+  PERLIS: {
+    rUpper: [0.74, 0, -0.88],
+    rLower: [1.96, -1.57, 0],
+    rHand: [0.2, 0.31, 0.66],
+    ...IDLE_LEFT_ARM,
+    fingers: [0.05, 0.0, 0.0, 0.0, 0.0],
+    thumbExtra: [0.25, 0.1],
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: true, sabahThrust: false
+  },
+  SABAH: {
+    rUpper: [1.51, 0, 0.0],
+    rLower: [0.27, -2.0, 0],
+    rHand: [0.18, -0.19, -0.19],
+    ...IDLE_LEFT_ARM,
+    fingers: [0.0, 1.65, 1.65, 1.65, 1.65],
+    thumbExtra: [1.3, 0.6],
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: true
   },
   DENGAR: {
     rUpper: [0.93, 0, -1.03],
@@ -168,7 +246,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.15, 0.06, 0.08, 0.1, 0.12],
     thumbExtra: [-0.35, 0.15],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: true, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: true, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   SUARA: {
     rUpper: [1.85, 0, -0.92],
@@ -177,7 +255,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.0, 0.0, 0.0, 1.65, 1.65],
     thumbExtra: [1.6, 1.2],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: true, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: true, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   SAYA: {
     rUpper: [1.5, 0, -0.45],
@@ -186,7 +264,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.85, 0.05, 0.85, 0.85, 0.85],
     thumbExtra: [0.1, 0.05],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   AWAK: {
     rUpper: [1.8, 0, -0.18],
@@ -195,7 +273,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.85, 0.0, 0.9, 0.9, 0.9],
     thumbExtra: [0.1, 0.05],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   DIA: {
     rUpper: [1.45, 0, -0.88],
@@ -204,7 +282,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.85, 0.0, 0.92, 0.92, 0.92],
     thumbExtra: [0.1, 0.05],
-    kitaCircle: false, diaSweep: true, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: true, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   KITA: {
     rUpper: [2.97, 0, -0.46],
@@ -213,7 +291,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.9, 0.05, 0.9, 0.9, 0.9],
     thumbExtra: [0.1, 0.05],
-    kitaCircle: true, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: true, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   DADA: {
     rUpper: [1.27, 0, -0.73],
@@ -222,7 +300,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.05, 0.0, 0.0, 0.0, 0.0],
     thumbExtra: [-0.25, 0.0],
-    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: false, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   },
   MATA: {
     rUpper: [0.47, 0, -1.0],
@@ -231,7 +309,7 @@ const POSES = {
     ...IDLE_LEFT_ARM,
     fingers: [0.85, 0.0, 0.9, 0.9, 0.9],
     thumbExtra: [0.1, 0.05],
-    kitaCircle: false, diaSweep: false, mataTap: true, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false
+    kitaCircle: false, diaSweep: false, mataTap: true, sepuluhShake: false, bolehNod: false, dengarCup: false, suaraArc: false, adaPulse: false, surauLift: false, tengokPoint: false, keMeet: false, bilaSpin: false, selangorTap: false, kelantanRise: false, perlisSweep: false, sabahThrust: false
   }
 };
 
@@ -241,6 +319,13 @@ const ALIASES = {
   DAPAT: "BOLEH", BISA: "BOLEH",
   WUJUD: "ADA", TERSEDIA: "ADA",
   MUSOLLA: "SURAU",
+  LIHAT: "TENGOK", PANDANG: "TENGOK", MEMANDANG: "TENGOK",
+  MENUJU: "KE", KPD: "KE",
+  BILAMANA: "BILA", KAPANKAH: "BILA",
+  "SHAH ALAM": "SELANGOR",
+  "KOTA BHARU": "KELANTAN",
+  KANGAR: "PERLIS",
+  "KOTA KINABALU": "SABAH",
   MENDENGAR: "DENGAR", AUDIO: "DENGAR",
   BUNYI: "SUARA", VOKAL: "SUARA",
   ANDA: "AWAK", BELIAU: "DIA", KAMI: "KITA"
@@ -269,6 +354,30 @@ const SLIDER_SECTIONS = [
       { id: "f2", label: "Jari Tengah", min: 0, max: 1.65, step: 0.01, get: (p) => p.fingers[2], set: (p, v) => (p.fingers[2] = v) },
       { id: "f3", label: "Jari Manis", min: 0, max: 1.65, step: 0.01, get: (p) => p.fingers[3], set: (p, v) => (p.fingers[3] = v) },
       { id: "f4", label: "Kelingking", min: 0, max: 1.65, step: 0.01, get: (p) => p.fingers[4], set: (p, v) => (p.fingers[4] = v) }
+    ]
+  },
+  {
+    title: "Lengan & Tapak (Kiri)",
+    items: [
+      { id: "lUpperX", label: "Bahu Kiri X", min: -3.14, max: 3.14, step: 0.01, get: (p) => p.lUpper[0], set: (p, v) => (p.lUpper[0] = v) },
+      { id: "lUpperZ", label: "Bahu Kiri Z", min: -3.14, max: 3.14, step: 0.01, get: (p) => p.lUpper[2], set: (p, v) => (p.lUpper[2] = v) },
+      { id: "lLowerX", label: "Siku Kiri X", min: -3.14, max: 3.14, step: 0.01, get: (p) => p.lLower[0], set: (p, v) => (p.lLower[0] = v) },
+      { id: "lLowerY", label: "Lengan Kiri Y", min: -3.14, max: 3.14, step: 0.01, get: (p) => p.lLower[1], set: (p, v) => (p.lLower[1] = v) },
+      { id: "lHandX", label: "Tapak Kiri X 360°", min: -3.14, max: 3.14, step: 0.01, get: (p) => p.lHand[0], set: (p, v) => (p.lHand[0] = v) },
+      { id: "lHandY", label: "Tapak Kiri Y 360°", min: -3.14, max: 3.14, step: 0.01, get: (p) => p.lHand[1], set: (p, v) => (p.lHand[1] = v) },
+      { id: "lHandZ", label: "Tapak Kiri Z 360°", min: -3.14, max: 3.14, step: 0.01, get: (p) => p.lHand[2], set: (p, v) => (p.lHand[2] = v) }
+    ]
+  },
+  {
+    title: "Jari (Kiri)",
+    items: [
+      { id: "lf0", label: "Ibu Jari Kiri", min: 0, max: 1.8, step: 0.01, get: (p) => p.lFingers[0], set: (p, v) => (p.lFingers[0] = v) },
+      { id: "ltYaw", label: "Ibu Jari Kiri Silang Y", min: -1.6, max: 1.6, step: 0.01, get: (p) => (p.lThumbExtra?.[0] ?? 0), set: (p, v) => { p.lThumbExtra = p.lThumbExtra || [0, 0]; p.lThumbExtra[0] = v; } },
+      { id: "ltPitch", label: "Ibu Jari Kiri Pangkal X", min: -1.2, max: 1.2, step: 0.01, get: (p) => (p.lThumbExtra?.[1] ?? 0), set: (p, v) => { p.lThumbExtra = p.lThumbExtra || [0, 0]; p.lThumbExtra[1] = v; } },
+      { id: "lf1", label: "Telunjuk Kiri", min: 0, max: 1.65, step: 0.01, get: (p) => p.lFingers[1], set: (p, v) => (p.lFingers[1] = v) },
+      { id: "lf2", label: "Jari Tengah Kiri", min: 0, max: 1.65, step: 0.01, get: (p) => p.lFingers[2], set: (p, v) => (p.lFingers[2] = v) },
+      { id: "lf3", label: "Jari Manis Kiri", min: 0, max: 1.65, step: 0.01, get: (p) => p.lFingers[3], set: (p, v) => (p.lFingers[3] = v) },
+      { id: "lf4", label: "Kelingking Kiri", min: 0, max: 1.65, step: 0.01, get: (p) => p.lFingers[4], set: (p, v) => (p.lFingers[4] = v) }
     ]
   }
 ];
@@ -327,7 +436,14 @@ function clonePose(p) {
     dengarCup: Boolean(p.dengarCup),
     suaraArc: Boolean(p.suaraArc),
     adaPulse: Boolean(p.adaPulse),
-    surauLift: Boolean(p.surauLift)
+    surauLift: Boolean(p.surauLift),
+    tengokPoint: Boolean(p.tengokPoint),
+    keMeet: Boolean(p.keMeet),
+    bilaSpin: Boolean(p.bilaSpin),
+    selangorTap: Boolean(p.selangorTap),
+    kelantanRise: Boolean(p.kelantanRise),
+    perlisSweep: Boolean(p.perlisSweep),
+    sabahThrust: Boolean(p.sabahThrust)
   };
 }
 
@@ -392,17 +508,29 @@ function buildQuickPalmButtons() {
   };
 
   bar.append(
-    makeBtn("Hadap Depan", () => {
+    makeBtn("Kanan Depan", () => {
       activePose.rHand[1] = 0.0;
-      adjustStatus.textContent = "Tapak: Hadap Depan (Y = 0.00)";
+      adjustStatus.textContent = "Tapak Kanan: Hadap Depan (Y = 0.00)";
     }),
-    makeBtn("Hadap Belakang", () => {
+    makeBtn("Kanan Belakang", () => {
       activePose.rHand[1] = 3.14;
-      adjustStatus.textContent = "Tapak: Hadap Belakang (Y = 3.14)";
+      adjustStatus.textContent = "Tapak Kanan: Hadap Belakang (Y = 3.14)";
     }),
-    makeBtn("Pusing +90°", () => {
+    makeBtn("Kanan +90°", () => {
       activePose.rHand[1] = Number(wrapRad(activePose.rHand[1] + Math.PI / 2).toFixed(2));
-      adjustStatus.textContent = `Tapak Y = ${activePose.rHand[1].toFixed(2)}`;
+      adjustStatus.textContent = `Tapak Kanan Y = ${activePose.rHand[1].toFixed(2)}`;
+    }),
+    makeBtn("Kiri Depan", () => {
+      activePose.lHand[1] = 0.0;
+      adjustStatus.textContent = "Tapak Kiri: Hadap Depan (Y = 0.00)";
+    }),
+    makeBtn("Kiri Belakang", () => {
+      activePose.lHand[1] = -3.14;
+      adjustStatus.textContent = "Tapak Kiri: Hadap Belakang (Y = -3.14)";
+    }),
+    makeBtn("Kiri +90°", () => {
+      activePose.lHand[1] = Number(wrapRad(activePose.lHand[1] + Math.PI / 2).toFixed(2));
+      adjustStatus.textContent = `Tapak Kiri Y = ${activePose.lHand[1].toFixed(2)}`;
     })
   );
 
@@ -646,10 +774,42 @@ function applyPose(vrm, dt) {
   const surauUpperX = pose.surauLift ? surauPhase * 0.45 : 0;
   const surauLowerX = pose.surauLift ? -surauPhase * 0.35 : 0;
 
+  const tengokPhase = pose.tengokPoint ? (Math.sin(elapsed * 3.4) + 1) * 0.5 : 0;
+  const tengokLowerX = pose.tengokPoint ? -tengokPhase * 0.26 : 0;
+  const tengokUpperZ = pose.tengokPoint ? -tengokPhase * 0.14 : 0;
+
+  const kePhase = pose.keMeet ? (Math.sin(elapsed * 3.2) + 1) * 0.5 : 0;
+  const keUpperZ = pose.keMeet ? kePhase * 0.22 : 0;
+  const keLowerY = pose.keMeet ? -kePhase * 0.24 : 0;
+
+  const bilaAngle = pose.bilaSpin ? elapsed * 4.2 : 0;
+  const bilaUpperX = pose.bilaSpin ? Math.sin(bilaAngle) * 0.12 : 0;
+  const bilaUpperZ = pose.bilaSpin ? Math.cos(bilaAngle) * 0.14 : 0;
+  const bilaLowerY = pose.bilaSpin ? Math.sin(bilaAngle) * 0.22 : 0;
+  const bilaHandY = pose.bilaSpin ? Math.cos(bilaAngle) * 0.25 : 0;
+
+  const selangorPhase = pose.selangorTap ? (Math.sin(elapsed * 3.4) + 1) * 0.5 : 0;
+  const selangorUpperX = pose.selangorTap ? selangorPhase * 0.16 : 0;
+  const selangorLowerX = pose.selangorTap ? -selangorPhase * 0.18 : 0;
+
+  const kelantanPhase = pose.kelantanRise ? (Math.sin(elapsed * 3.0) + 1) * 0.5 : 0;
+  const kelantanUpperZ = pose.kelantanRise ? -kelantanPhase * 0.24 : 0;
+  const kelantanLowerX = pose.kelantanRise ? -kelantanPhase * 0.2 : 0;
+
+  const perlisPhase = pose.perlisSweep ? (Math.sin(elapsed * 2.4) + 1) * 0.5 : 0;
+  const perlisUpperZ = pose.perlisSweep ? -perlisPhase * 0.14 : 0;
+  const perlisLowerY = pose.perlisSweep ? perlisPhase * 0.18 : 0;
+  const perlisHandY = pose.perlisSweep ? Math.min(2.83, perlisPhase * 2.83) : 0;
+
+  const sabahPhase = pose.sabahThrust ? (Math.sin(elapsed * 3.0) + 1) * 0.5 : 0;
+  const sabahUpperX = pose.sabahThrust ? sabahPhase * 0.12 : 0;
+  const sabahLowerX = pose.sabahThrust ? -sabahPhase * 0.12 : 0;
+  const sabahLowerY = pose.sabahThrust ? sabahPhase * 0.7 : 0;
+
   const map = [
-    ["rightUpperArm", [pose.rUpper[0] + circleX + surauUpperX, pose.rUpper[1], pose.rUpper[2] + circleZ + sweepUpperZ + dengarUpperZ + suaraUpperZ + adaUpperZ]],
-    ["rightLowerArm", [pose.rLower[0] + tapLowerX + nodLowerX + suaraLowerX + surauLowerX, pose.rLower[1] + lowerYOffset, pose.rLower[2]]],
-    ["rightHand", [pose.rHand[0] + nodHandX, pose.rHand[1], pose.rHand[2] + sweepHandZ + shakeHandZ + dengarHandZ]],
+    ["rightUpperArm", [pose.rUpper[0] + circleX + surauUpperX + bilaUpperX + selangorUpperX + sabahUpperX, pose.rUpper[1], pose.rUpper[2] + circleZ + sweepUpperZ + dengarUpperZ + suaraUpperZ + adaUpperZ + tengokUpperZ + keUpperZ + bilaUpperZ + kelantanUpperZ + perlisUpperZ]],
+    ["rightLowerArm", [pose.rLower[0] + tapLowerX + nodLowerX + suaraLowerX + surauLowerX + tengokLowerX + selangorLowerX + kelantanLowerX + sabahLowerX, pose.rLower[1] + lowerYOffset + keLowerY + bilaLowerY + perlisLowerY + sabahLowerY, pose.rLower[2]]],
+    ["rightHand", [pose.rHand[0] + nodHandX, pose.rHand[1] + bilaHandY + perlisHandY, pose.rHand[2] + sweepHandZ + shakeHandZ + dengarHandZ]],
     ["leftUpperArm", [pose.lUpper[0] + surauUpperX, pose.lUpper[1], pose.lUpper[2] - adaUpperZ]],
     ["leftLowerArm", [pose.lLower[0] + nodLowerX + surauLowerX, pose.lLower[1], pose.lLower[2]]],
     ["leftHand", [pose.lHand[0] + nodHandX, pose.lHand[1], pose.lHand[2]]]
@@ -687,6 +847,13 @@ function extractSignFromText(clean) {
     ["BOLEH", /\b(BOLEH|DAPAT|BISA)\b/],
     ["ADA", /\b(ADA|WUJUD|TERSEDIA)\b/],
     ["SURAU", /\b(SURAU|MUSOLLA)\b/],
+    ["TENGOK", /\b(TENGOK|LIHAT|PANDANG|MEMANDANG)\b/],
+    ["KE", /\b(KE|MENUJU)\b/],
+    ["BILA", /\b(BILA|BILAMANA|KAPANKAH)\b/],
+    ["SELANGOR", /\b(SELANGOR|SHAH ALAM)\b/],
+    ["KELANTAN", /\b(KELANTAN|KOTA BHARU)\b/],
+    ["PERLIS", /\b(PERLIS|KANGAR)\b/],
+    ["SABAH", /\b(SABAH|KOTA KINABALU)\b/],
     ["DENGAR", /\b(DENGAR|MENDENGAR|AUDIO)\b/],
     ["SUARA", /\b(SUARA|BUNYI|VOKAL)\b/],
     ["KITA", /\b(KITA|KAMI)\b/], ["AWAK", /\b(AWAK|ANDA)\b/],
